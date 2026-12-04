@@ -1,4 +1,4 @@
-﻿using CapaModelo;
+using CapaModelo;
 using IBM.Data.DB2.iSeries;
 using System;
 using System.Collections.Generic;
@@ -78,7 +78,7 @@ namespace CapaDatos
             string query = string.Empty;
             try
             {
-                sbSol.Append("SELECT *FROM AERAR1 where AERMAT='"+Matricula+"'");
+                sbSol.Append("SELECT *FROM AERAR1 where AERMAT = @Matricula");
                 //sbSol.Append("FROM DGACDAT.SOLAR1 WHERE SOLAN1 = '" + canio + "' AND SOLTIP='" + tipoSolicitud + "' AND SOLCO5 = '" + cdireccion + "'");
                 query = sbSol.ToString();
                 iDB2Command cmd;
@@ -87,6 +87,7 @@ namespace CapaDatos
                 using (iDB2Connection oConexion = new iDB2Connection(ConexionDB2.CadenaConexion))
                 {
                     cmd = new iDB2Command(query, oConexion);
+                    cmd.Parameters.AddWithValue("@Matricula", (Matricula ?? string.Empty).Trim());
                     oConexion.Open();
                     iDB2DataReader dr = cmd.ExecuteReader();
                     while (dr.Read())
@@ -120,7 +121,7 @@ namespace CapaDatos
             string query = string.Empty;
             try
             {
-                sbSol.Append("SELECT *FROM AERAR1 where AERMAT='" + Matricula + "'");
+                sbSol.Append("SELECT *FROM AERAR1 where AERMAT = @Matricula");
                 //sbSol.Append("FROM DGACDAT.SOLAR1 WHERE SOLAN1 = '" + canio + "' AND SOLTIP='" + tipoSolicitud + "' AND SOLCO5 = '" + cdireccion + "'");
                 query = sbSol.ToString();
                 iDB2Command cmd;
@@ -128,6 +129,7 @@ namespace CapaDatos
                 using (iDB2Connection oConexion = new iDB2Connection(ConexionDB2.CadenaConexion))
                 {
                     cmd = new iDB2Command(query, oConexion);
+                    cmd.Parameters.AddWithValue("@Matricula", (Matricula ?? string.Empty).Trim());
                     oConexion.Open();
                     iDB2DataReader dr = cmd.ExecuteReader();
                     while (dr.Read())
@@ -167,7 +169,7 @@ namespace CapaDatos
                     var osistema = CD_Sistema.Instancia.GetFechaHoraSistema();
                     sbMatricula.Append("UPDATE AERAR1 SET AERPES = @Peso, AERRE2 = @Region ");
                     //sbPersonal.Append(" MAEAL2 = @AlergiaMedioAmbiente, MAEDIS = @Discapacidad, MAEDI3 = @DiscapacidadNombre, MAEPOR = @Porcentaje, ");
-                    sbMatricula.Append(" WHERE AERMAT = '" + Matricula.MATRICULA+ "'");
+                    sbMatricula.Append(" WHERE AERMAT = @Matricula");
                     queryUpdate = sbMatricula.ToString();
                     cmd = new iDB2Command(queryUpdate, oConexion);
                     oConexion.Open();
@@ -176,6 +178,7 @@ namespace CapaDatos
                     //cmd.Parameters["@Peso"].Value = peso;
                     cmd.Parameters["@Peso"].Value = campoNull(Matricula.PESOMAXESTRUCTURAL).ToString().Replace(".", ",");
                     cmd.Parameters["@Region"].Value = campoNull(Matricula.REGION);
+                    cmd.Parameters["@Matricula"].Value = (Matricula.MATRICULA ?? string.Empty).Trim();
 
                    
                     //cmd.Parameters["@fechaModifica"].Value = osistema.FechaSistema;
@@ -196,14 +199,16 @@ namespace CapaDatos
         public bool ActualizarDatosMatricula550(tbActualizacionMatriculas Matricula)
         {
             bool status = false;
-            string query = "UPDATE AERONAVECOMPANIA SET PESOMAXESTRUCTURAL = "+Matricula.PESOMAXESTRUCTURAL + ", REGION = "+Matricula.REGION+"" +
-                " where OID="+Matricula.OID+"";
+            string query = "UPDATE AERONAVECOMPANIA SET PESOMAXESTRUCTURAL = ?, REGION = ? WHERE OID = ?";
             OdbcCommand cmd;
             try
             {
                 using (OdbcConnection oConexion = new OdbcConnection(ConexionP550.CadenaConexion))
                 {
                     cmd = new OdbcCommand(query, oConexion);
+                    cmd.Parameters.Add("?", OdbcType.Double).Value = Matricula.PESOMAXESTRUCTURAL;
+                    cmd.Parameters.Add("?", OdbcType.Int).Value = Matricula.REGION;
+                    cmd.Parameters.Add("?", OdbcType.Int).Value = Matricula.OID;
                     oConexion.Open();
                     OdbcDataReader dr = cmd.ExecuteReader();
 

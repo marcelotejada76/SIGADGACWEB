@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Data.Odbc;
 using System.Linq;
@@ -41,7 +41,7 @@ namespace CapaDatos
             sb.Append(" ifnull(rtrim(ltrim(CIATI1)), '') as TipoIdentificacion, ifnull(rtrim(ltrim(CIADIR)), '') as Direccion, ifnull(rtrim(ltrim(CIARUC)), '') as RucCompania, ifnull(rtrim(ltrim(CIAEMA)), '') as Email, ifnull(rtrim(ltrim(CIATEL)), '') as Telefono, ifnull(rtrim(ltrim(CIACEL)), '') as Celular, ");
             sb.Append(" ifnull(rtrim(ltrim(CIAREP)), '') as RepresentanteLegal, ifnull(rtrim(ltrim(CIANO1)), '') as NombreCorto, ifnull(rtrim(ltrim(CIACO4)), '') as CodigoPais, ifnull(rtrim(ltrim(CIATIP)), '') as TipoCompania, ifnull(rtrim(ltrim(CIAEST)), '') as EstadoCompania, ifnull(rtrim(ltrim(CIACIU)), '') as CodigoCiudad, ");
             sb.Append(" ifnull(rtrim(ltrim(CIAUSU)), '') as UsuarioCreado, ifnull(rtrim(ltrim(CIAFEC)), '') as FechaCrado, ifnull(rtrim(ltrim(CIAHOR)), '') as HoraCreado,  ifnull(rtrim(ltrim(CIAUS1)), '') as UsuarioModificado, ifnull(rtrim(ltrim(CIAFE1)), '') as FechaModificado, ifnull(rtrim(ltrim(CIAHO1)), '') as HoraModificado  ");
-            sb.Append(" FROM CIAARC WHERE CIARUC = '" + numeroRuc.Trim() + "'");
+            sb.Append(" FROM CIAARC WHERE CIARUC = @Ruc");
             string query = string.Empty;
             iDB2Command cmd;
             try
@@ -50,6 +50,7 @@ namespace CapaDatos
                 {
                     query = sb.ToString();
                     cmd = new iDB2Command(query, oConexion);
+                    cmd.Parameters.AddWithValue("@Ruc", (numeroRuc ?? string.Empty).Trim());
                     oConexion.Open();
                     iDB2DataReader dr = cmd.ExecuteReader();
                     while (dr.Read())
@@ -107,7 +108,7 @@ namespace CapaDatos
                     sb.Append(" CIATI1 as TipoIdentificacion, CIADIR as Direccion, CIARUC as RucCompania, CIAEMA as Email, CIATEL as Telefono, CIACEL as Celular, ");
                     sb.Append(" CIAREP as RepresentanteLegal, CIANO1 as NombreCorto, CIACO4 as CodigoPais, CIATIP as TipoCompania, CIAEST as EstadoCompania, CIACIU as CodigoCiudad, ");
                     sb.Append(" CIAUSU as UsuarioCreado, CIAFEC as FechaCrado, CIAHOR as HoraCreado,  CIAUS1 as UsuarioModificado, CIAFE1 as FechaModificado,CIAHO1 as HoraModificado  ");
-                    sb.Append(" FROM CIAARC WHERE CIACOD = '" + codigoOaci.Trim() + "'");
+                    sb.Append(" FROM CIAARC WHERE CIACOD = @CodigoOaci");
 
                     iDB2Command cmd;
                     try
@@ -116,6 +117,7 @@ namespace CapaDatos
                         {
                             query = sb.ToString();
                             cmd = new iDB2Command(query, oConexion);
+                            cmd.Parameters.AddWithValue("@CodigoOaci", (codigoOaci ?? string.Empty).Trim());
                             oConexion.Open();
                             iDB2DataReader dr = cmd.ExecuteReader();
                             while (dr.Read())
@@ -176,7 +178,7 @@ namespace CapaDatos
                     sb.Append(" CIATI1 as TipoIdentificacion, CIADIR as Direccion, CIARUC as RucCompania, CIAEMA as Email, CIATEL as Telefono, CIACEL as Celular, ");
                     sb.Append(" CIAREP as RepresentanteLegal, CIANO1 as NombreCorto, CIACO4 as CodigoPais, CIATIP as TipoCompania, CIAEST as EstadoCompania, CIACIU as CodigoCiudad, ");
                     sb.Append(" CIAUSU as UsuarioCreado, CIAFEC as FechaCrado, CIAHOR as HoraCreado,  CIAUS1 as UsuarioModificado, CIAFE1 as FechaModificado,CIAHO1 as HoraModificado  ");
-                    sb.Append(" FROM CIAARC WHERE CIACOD = '" + codigoOaci.Trim() + "'");
+                    sb.Append(" FROM CIAARC WHERE CIACOD = @CodigoOaci");
 
                     iDB2Command cmd;
                     try
@@ -185,6 +187,7 @@ namespace CapaDatos
                         {
                             query = sb.ToString();
                             cmd = new iDB2Command(query, oConexion);
+                            cmd.Parameters.AddWithValue("@CodigoOaci", (codigoOaci ?? string.Empty).Trim());
                             oConexion.Open();
                             iDB2DataReader dr = cmd.ExecuteReader();
                             while (dr.Read())
@@ -215,7 +218,7 @@ namespace CapaDatos
             sb.Append(" CIATI1 as TipoIdentificacion, CIADIR as Direccion, CIARUC as RucCompania, CIAEMA as Email, CIATEL as Telefono, CIACEL as Celular, ");
             sb.Append(" CIAREP as RepresentanteLegal, CIANO1 as NombreCorto, CIACO4 as CodigoPais, CIATIP as TipoCompania, CIAEST as EstadoCompania, CIACIU as CodigoCiudad, ");
             sb.Append(" CIAUSU as UsuarioCreado, CIAFEC as FechaCrado, CIAHOR as HoraCreado,  CIAUS1 as UsuarioModificado, CIAFE1 as FechaModificado, CIAHO1 as HoraModificado, CIAOI2 as OidP5");
-            sb.Append(" FROM CIAARC WHERE CIAOI2 = " + id);
+            sb.Append(" FROM CIAARC WHERE CIAOI2 = @Id");
 
             iDB2Command cmd;
             try
@@ -224,6 +227,7 @@ namespace CapaDatos
                 {
                     query = sb.ToString();
                     cmd = new iDB2Command(query, oConexion);
+                    cmd.Parameters.AddWithValue("@Id", id);
                     oConexion.Open();
                     iDB2DataReader dr = cmd.ExecuteReader();
                     while (dr.Read())
@@ -285,7 +289,7 @@ namespace CapaDatos
                     sb.Append(" ifnull(rtrim(ltrim(CIACO4)), '') as CodigoPais, ifnull(rtrim(ltrim(CIATIP)), '') as TipoCompania, ifnull(rtrim(ltrim(CIAEST)), '') as EstadoCompania, ifnull(rtrim(ltrim(CIACIU)), '') as CodigoCiudad,");
                     sb.Append(" ifnull(rtrim(ltrim(CIAUSU)), '') as UsuarioCreado, ifnull(rtrim(ltrim(CIAFEC)), '') as FechaCrado, ifnull(rtrim(ltrim(CIAHOR)), '') as HoraCreado,  ifnull(rtrim(ltrim(CIAUS1)), '') as UsuarioModificado,");
                     sb.Append(" ifnull(rtrim(ltrim(CIAFE1)), '') as FechaModificado, ifnull(rtrim(ltrim(CIAHO1)), '') as HoraModificado");
-                    sb.Append(" FROM CIAARC LEFT JOIN AERAR1 ON(AEROID = CIAOID) WHERE CIANOM LIKE '%" + descripcion.Trim() + "%' AND CIAEST = 'AC' ORDER BY NombreCompaniaAviacion ASC");
+                    sb.Append(" FROM CIAARC LEFT JOIN AERAR1 ON(AEROID = CIAOID) WHERE CIANOM LIKE @Descripcion AND CIAEST = 'AC' ORDER BY NombreCompaniaAviacion ASC");
 
                     iDB2Command cmd;
                     try
@@ -294,6 +298,7 @@ namespace CapaDatos
                         {
                             query = sb.ToString();
                             cmd = new iDB2Command(query, oConexion);
+                            cmd.Parameters.AddWithValue("@Descripcion", "%" + (descripcion ?? string.Empty).Trim() + "%");
                             oConexion.Open();
                             iDB2DataReader dr = cmd.ExecuteReader();
                             while (dr.Read())
@@ -361,7 +366,7 @@ namespace CapaDatos
                     sb.Append(" ifnull(rtrim(ltrim(CIACO4)), '') as CodigoPais, ifnull(rtrim(ltrim(CIATIP)), '') as TipoCompania, ifnull(rtrim(ltrim(CIAEST)), '') as EstadoCompania, ifnull(rtrim(ltrim(CIACIU)), '') as CodigoCiudad,");
                     sb.Append(" ifnull(rtrim(ltrim(CIAUSU)), '') as UsuarioCreado, ifnull(rtrim(ltrim(CIAFEC)), '') as FechaCrado, ifnull(rtrim(ltrim(CIAHOR)), '') as HoraCreado,  ifnull(rtrim(ltrim(CIAUS1)), '') as UsuarioModificado,");
                     sb.Append(" ifnull(rtrim(ltrim(CIAFE1)), '') as FechaModificado, ifnull(rtrim(ltrim(CIAHO1)), '') as HoraModificado , ifnull(rtrim(ltrim(CERNUM)), '') AS NumeroCertificado, ifnull(rtrim(ltrim(CERFE3)), '') as fechaVigencia, ifnull(CIAOI2, 0) as OidP5");
-                    sb.Append(" FROM CIAARC LEFT JOIN CERARC ON(CEROI1 = CIAOID) WHERE  CIANOM LIKE '%" + descripcion.Trim() + "%' AND CIAEST = 'AC'");
+                    sb.Append(" FROM CIAARC LEFT JOIN CERARC ON(CEROI1 = CIAOID) WHERE  CIANOM LIKE @Descripcion AND CIAEST = 'AC'");
 
                     iDB2Command cmd;
                     try
@@ -370,6 +375,7 @@ namespace CapaDatos
                         {
                             query = sb.ToString();
                             cmd = new iDB2Command(query, oConexion);
+                            cmd.Parameters.AddWithValue("@Descripcion", "%" + (descripcion ?? string.Empty).Trim() + "%");
                             oConexion.Open();
                             iDB2DataReader dr = cmd.ExecuteReader();
                             while (dr.Read())
@@ -439,7 +445,7 @@ namespace CapaDatos
                     sb.Append(" ifnull(rtrim(ltrim(CIACO4)), '') as CodigoPais, ifnull(rtrim(ltrim(CIATIP)), '') as TipoCompania, ifnull(rtrim(ltrim(CIAEST)), '') as EstadoCompania, ifnull(rtrim(ltrim(CIACIU)), '') as CodigoCiudad,");
                     sb.Append(" ifnull(rtrim(ltrim(CIAUSU)), '') as UsuarioCreado, ifnull(rtrim(ltrim(CIAFEC)), '') as FechaCrado, ifnull(rtrim(ltrim(CIAHOR)), '') as HoraCreado,  ifnull(rtrim(ltrim(CIAUS1)), '') as UsuarioModificado,");
                     sb.Append(" ifnull(rtrim(ltrim(CIAFE1)), '') as FechaModificado, ifnull(rtrim(ltrim(CIAHO1)), '') as HoraModificado , ifnull(rtrim(ltrim(CERNUM)), '') AS NumeroCertificado, ifnull(rtrim(ltrim(CERFE3)), '') as fechaVigencia, ifnull(CIAOI2, 0) as OidP5");
-                    sb.Append(" FROM CIAARC INNER JOIN DETAR4 ON(CIAOI2 = DETOID) LEFT JOIN CERARC ON(CEROI1 = CIAOID) WHERE  DETCO3 = '" + codigoUsuario + "' AND CIAEST = 'AC'");
+                    sb.Append(" FROM CIAARC INNER JOIN DETAR4 ON(CIAOI2 = DETOID) LEFT JOIN CERARC ON(CEROI1 = CIAOID) WHERE  DETCO3 = @Usuario AND CIAEST = 'AC'");
 
                     iDB2Command cmd;
                     try
@@ -448,6 +454,7 @@ namespace CapaDatos
                         {
                             query = sb.ToString();
                             cmd = new iDB2Command(query, oConexion);
+                            cmd.Parameters.AddWithValue("@Usuario", (codigoUsuario ?? string.Empty).Trim());
                             oConexion.Open();
                             iDB2DataReader dr = cmd.ExecuteReader();
                             while (dr.Read())
@@ -518,7 +525,7 @@ namespace CapaDatos
                     sb.Append(" ifnull(rtrim(ltrim(CIACO4)), '') as CodigoPais, ifnull(rtrim(ltrim(CIATIP)), '') as TipoCompania, ifnull(rtrim(ltrim(CIAEST)), '') as EstadoCompania, ifnull(rtrim(ltrim(CIACIU)), '') as CodigoCiudad,");
                     sb.Append(" ifnull(rtrim(ltrim(CIAUSU)), '') as UsuarioCreado, ifnull(rtrim(ltrim(CIAFEC)), '') as FechaCrado, ifnull(rtrim(ltrim(CIAHOR)), '') as HoraCreado,  ifnull(rtrim(ltrim(CIAUS1)), '') as UsuarioModificado,");
                     sb.Append(" ifnull(rtrim(ltrim(CIAFE1)), '') as FechaModificado, ifnull(rtrim(ltrim(CIAHO1)), '') as HoraModificado , ifnull(rtrim(ltrim(CERNUM)), '') AS NumeroCertificado, ifnull(rtrim(ltrim(CERFE3)), '') as fechaVigencia, ifnull(CIAOI2, 0) as OidP5");
-                    sb.Append(" FROM CIAARC LEFT JOIN CERARC ON(CEROI1 = CIAOID) WHERE CIANOM LIKE '%" + descripcion.Trim() + "%' AND CIAEST = 'AC'");
+                    sb.Append(" FROM CIAARC LEFT JOIN CERARC ON(CEROI1 = CIAOID) WHERE CIANOM LIKE @Descripcion AND CIAEST = 'AC'");
 
                     iDB2Command cmd;
                     try
@@ -527,6 +534,7 @@ namespace CapaDatos
                         {
                             query = sb.ToString();
                             cmd = new iDB2Command(query, oConexion);
+                            cmd.Parameters.AddWithValue("@Descripcion", "%" + (descripcion ?? string.Empty).Trim() + "%");
                             oConexion.Open();
                             iDB2DataReader dr = cmd.ExecuteReader();
                             while (dr.Read())
@@ -598,7 +606,7 @@ namespace CapaDatos
                     sb.Append(" ifnull(rtrim(ltrim(CIACO4)), '') as CodigoPais, ifnull(rtrim(ltrim(CIATIP)), '') as TipoCompania, ifnull(rtrim(ltrim(CIAEST)), '') as EstadoCompania, ifnull(rtrim(ltrim(CIACIU)), '') as CodigoCiudad,");
                     sb.Append(" ifnull(rtrim(ltrim(CIAUSU)), '') as UsuarioCreado, ifnull(rtrim(ltrim(CIAFEC)), '') as FechaCrado, ifnull(rtrim(ltrim(CIAHOR)), '') as HoraCreado,  ifnull(rtrim(ltrim(CIAUS1)), '') as UsuarioModificado,");
                     sb.Append(" ifnull(rtrim(ltrim(CIAFE1)), '') as FechaModificado, ifnull(rtrim(ltrim(CIAHO1)), '') as HoraModificado, ifnull(CIAOI2, 0) as OidP5");
-                    sb.Append(" FROM CIAARC WHERE CIANOM LIKE '%" + descripcion.Trim() + "%' AND CIAEST = 'AC'");
+                    sb.Append(" FROM CIAARC WHERE CIANOM LIKE @Descripcion AND CIAEST = 'AC'");
 
                     iDB2Command cmd;
                     try
@@ -607,6 +615,7 @@ namespace CapaDatos
                         {
                             query = sb.ToString();
                             cmd = new iDB2Command(query, oConexion);
+                            cmd.Parameters.AddWithValue("@Descripcion", "%" + (descripcion ?? string.Empty).Trim() + "%");
                             oConexion.Open();
                             iDB2DataReader dr = cmd.ExecuteReader();
                             while (dr.Read())
@@ -671,7 +680,7 @@ namespace CapaDatos
                     sb.Append(" ifnull(rtrim(ltrim(CIADIR)), '') as Direccion, ifnull(rtrim(ltrim(CIAEMA)), '') as Email, ifnull(rtrim(ltrim(CIATEL)), '') as Telefono, ifnull(rtrim(ltrim(CIACEL)), '') as Celular, ");
                     sb.Append(" CIAREP as RepresentanteLegal, CIACO4 as CodigoPais, CIATIP as TipoCompania, CIACIU as CodigoCiudad, ");
                     sb.Append(" ifnull(rtrim(ltrim(CIADI3)), '') as DireccionBilling, ifnull(rtrim(ltrim(CIATE2)), '') as TelefonoBilling, ifnull(rtrim(ltrim(CIAEM1)), '') as EmailBilling, ifnull(rtrim(ltrim(CIARE1)), '') as RepresentanteLegalBilling, ifnull(CIAOI2, 0) AS OidP5");
-                    sb.Append(" FROM CIAARC WHERE CIANOM LIKE '%" + descripcion.Trim() + "%' AND CIAEST = 'AC'  AND CIANOM NOT LIKE '%ANTERIOR%' ORDER BY CIANOM ASC");
+                    sb.Append(" FROM CIAARC WHERE CIANOM LIKE @Descripcion AND CIAEST = 'AC'  AND CIANOM NOT LIKE '%ANTERIOR%' ORDER BY CIANOM ASC");
 
                     iDB2Command cmd;
                     try
@@ -680,6 +689,7 @@ namespace CapaDatos
                         {
                             query = sb.ToString();
                             cmd = new iDB2Command(query, oConexion);
+                            cmd.Parameters.AddWithValue("@Descripcion", "%" + (descripcion ?? string.Empty).Trim() + "%");
                             oConexion.Open();
                             iDB2DataReader dr = cmd.ExecuteReader();
                             while (dr.Read())
@@ -770,7 +780,7 @@ namespace CapaDatos
                 if (codigoOaci.Trim().Length > 0)
                 {
                     sb.Append("SELECT CIACOD as CodigoOaci, CIACO2 as CodigoIata, CIACO3 as CodigoNumeroCia, CIANOM as NombreCompaniaAviacion ");
-                    sb.Append(" FROM CIAARC WHERE CIACOD = '" + codigoOaci.Trim() + "'");
+                    sb.Append(" FROM CIAARC WHERE CIACOD = @CodigoOaci");
 
                     iDB2Command cmd;
                     try
@@ -779,6 +789,7 @@ namespace CapaDatos
                         {
                             query = sb.ToString();
                             cmd = new iDB2Command(query, oConexion);
+                            cmd.Parameters.AddWithValue("@CodigoOaci", (codigoOaci ?? string.Empty).Trim());
                             oConexion.Open();
                             iDB2DataReader dr = cmd.ExecuteReader();
                             while (dr.Read())
@@ -814,7 +825,7 @@ namespace CapaDatos
                 if (nombreCompania.Trim().Length > 0)
                 {
                     sb.Append("SELECT CIACOD as CodigoOaci, CIACO2 as CodigoIata, CIACO3 as CodigoNumeroCia, CIANOM as NombreCompaniaAviacion ");
-                    sb.Append(" FROM CIAARC WHERE CIANOM = '" + nombreCompania.Trim().ToUpper() + "'");
+                    sb.Append(" FROM CIAARC WHERE CIANOM = @NombreCompania");
 
                     iDB2Command cmd;
                     try
@@ -823,6 +834,7 @@ namespace CapaDatos
                         {
                             query = sb.ToString();
                             cmd = new iDB2Command(query, oConexion);
+                            cmd.Parameters.AddWithValue("@NombreCompania", (nombreCompania ?? string.Empty).Trim().ToUpper());
                             oConexion.Open();
                             iDB2DataReader dr = cmd.ExecuteReader();
                             while (dr.Read())
@@ -858,7 +870,7 @@ namespace CapaDatos
                 if (rucNit.Trim().Length > 0)
                 {
                     sb.Append("SELECT CIACOD as CodigoOaci, CIACO2 as CodigoIata, CIACO3 as CodigoNumeroCia, CIANOM as NombreCompaniaAviacion ");
-                    sb.Append(" FROM CIAARC WHERE CIARUC = '" + rucNit.Trim().ToUpper() + "'");
+                    sb.Append(" FROM CIAARC WHERE CIARUC = @RucNit");
 
                     iDB2Command cmd;
                     try
@@ -867,6 +879,7 @@ namespace CapaDatos
                         {
                             query = sb.ToString();
                             cmd = new iDB2Command(query, oConexion);
+                            cmd.Parameters.AddWithValue("@RucNit", (rucNit ?? string.Empty).Trim().ToUpper());
                             oConexion.Open();
                             iDB2DataReader dr = cmd.ExecuteReader();
                             while (dr.Read())

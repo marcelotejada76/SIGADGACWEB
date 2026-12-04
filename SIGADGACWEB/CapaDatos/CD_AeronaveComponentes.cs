@@ -1,4 +1,4 @@
-﻿using CapaModelo;
+using CapaModelo;
 using IBM.Data.DB2.iSeries;
 using iTextSharp.text;
 using iTextSharp.text.pdf;
@@ -86,7 +86,7 @@ namespace CapaDatos
             string Codigo = "HC";
             try
             {
-                sbSol.Append("SELECT * FROM AERAR1 WHERE AERMAT='" + Matricula + "'");
+                sbSol.Append("SELECT * FROM AERAR1 WHERE AERMAT = @Matricula");
 
                 query = sbSol.ToString();
                 iDB2Command cmd;
@@ -95,6 +95,7 @@ namespace CapaDatos
                 using (iDB2Connection oConexion = new iDB2Connection(ConexionDB2.CadenaConexion))
                 {
                     cmd = new iDB2Command(query, oConexion);
+                    cmd.Parameters.AddWithValue("@Matricula", (Matricula ?? string.Empty).Trim());
                     oConexion.Open();
                     iDB2DataReader dr = cmd.ExecuteReader();
 
@@ -131,7 +132,7 @@ namespace CapaDatos
             string query = string.Empty;
             try
             {
-                sbSol.Append("SELECT  * FROM AERAR9 LEFT JOIN CIAARC01 ON CIACOD=AERC06  LEFT JOIN OPCAR1 ON OPCCO4=AERBA3 WHERE AERMA8 = '" + Matricula + "' ");
+                sbSol.Append("SELECT  * FROM AERAR9 LEFT JOIN CIAARC01 ON CIACOD=AERC06  LEFT JOIN OPCAR1 ON OPCCO4=AERBA3 WHERE AERMA8 = @Matricula ");
 
                 query = sbSol.ToString();
                 iDB2Command cmd;
@@ -140,6 +141,7 @@ namespace CapaDatos
                 using (iDB2Connection oConexion = new iDB2Connection(ConexionDB2.CadenaConexion))
                 {
                     cmd = new iDB2Command(query, oConexion);
+                    cmd.Parameters.AddWithValue("@Matricula", (Matricula ?? string.Empty).Trim());
                     oConexion.Open();
                     iDB2DataReader dr = cmd.ExecuteReader();
 
@@ -321,7 +323,7 @@ namespace CapaDatos
             string query = string.Empty;
             try
             {
-                sbSol.Append("SELECT  * FROM AERAR9 LEFT JOIN CIAARC01 ON CIACOD=AERC06  LEFT JOIN OPCAR1 ON OPCCO4=AERBA3 WHERE AERMA8 = '" + Matricula + "' ");
+                sbSol.Append("SELECT  * FROM AERAR9 LEFT JOIN CIAARC01 ON CIACOD=AERC06  LEFT JOIN OPCAR1 ON OPCCO4=AERBA3 WHERE AERMA8 = @Matricula ");
 
                 query = sbSol.ToString();
                 iDB2Command cmd;
@@ -330,6 +332,7 @@ namespace CapaDatos
                 using (iDB2Connection oConexion = new iDB2Connection(ConexionDB2.CadenaConexion))
                 {
                     cmd = new iDB2Command(query, oConexion);
+                    cmd.Parameters.AddWithValue("@Matricula", (Matricula ?? string.Empty).Trim());
                     oConexion.Open();
                     iDB2DataReader dr = cmd.ExecuteReader();
 

@@ -1,4 +1,4 @@
-﻿@model IEnumerable<CapaModelo.tbAeronavesComponentes>
+@model IEnumerable<CapaModelo.tbAeronavesComponentes>
 @{
     ViewBag.Title = "ListadoMatriculas";
     Layout = "~/Views/Shared/_Layout.cshtml";
@@ -101,6 +101,18 @@
         .btn-action-success:hover {
             background-color: #1b5e20;
             color: white;
+        }
+
+    .btn-action-warning {
+        background-color: #fff8e1;
+        color: #e65100;
+        border-color: #ffe082;
+    }
+
+        .btn-action-warning:hover {
+            background-color: #e65100;
+            color: white;
+            border-color: #e65100;
         }
 
     /* Buscador */
@@ -270,6 +282,9 @@
                                     <button type="button" class="btn-action-icon btn-action-success btn-ver-archivos" data-matricula="@item.AERONAVE" title="Ver Pólizas">
                                         <i class="fas fa-folder-open mr-1"></i> Pólizas
                                     </button>
+                                    <a href="@Url.Action("PolizaSeguro", "AeronaveComponente", new { matricula = item.AERONAVE })" class="btn-action-icon btn-action-warning" title="Registrar / Gestionar Póliza de Seguro">
+                                        <i class="fas fa-shield-alt mr-1"></i> Reg. Póliza
+                                    </a>
                                     <a href="@Url.Action("DescargaPdf", "AeronaveComponente", new { Aeronave = item.AERONAVE })" class="btn-action-icon" title="Descargar PDF">
                                         <i class="fas fa-file-pdf text-danger mr-1"></i> PDF
                                     </a>

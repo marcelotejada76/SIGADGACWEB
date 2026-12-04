@@ -49,7 +49,7 @@ namespace CapaDatos
             sb.Append(" ifnull(rtrim(ltrim(USUHO1)), '') as HoraModificacion, ifnull(rtrim(ltrim(USUDI1)), '') as DispositivoModificacion, ifnull(rtrim(ltrim(USUCO1)), '') as CodigoSubsistema, ifnull(rtrim(ltrim(USUCO2)), '') as CodigoGestion,");
             sb.Append(" ifnull(rtrim(ltrim(USUCO3)), '') as CodigoModulo, ifnull(rtrim(ltrim(USUCO4)), '') as CodigoRol, ifnull(rtrim(ltrim(USUCO9)), '') as CodigoCiudad, ifnull(rtrim(ltrim(USUCO6)), '') as CodigoDependencia, ifnull(rtrim(ltrim(DIRDES)), rtrim(ltrim(SUBDES))) AS DescripcionSubSistema,");
             sb.Append(" ifnull(rtrim(ltrim(USUNO1)), '') AS NOMBRECORTO, ifnull(rtrim(ltrim(USUCAR)), '') AS CARGO, ifnull(rtrim(ltrim(USUOID)), '') AS CentroContable");
-            sb.Append(" FROM USUARC LEFT JOIN SUBAR2 ON (USUCO1 = SUBCOD) LEFT JOIN USUAR1 ON(USUCO8 = USUCOD) LEFT JOIN DIRARC ON(USUCO1 = DIRCO3)  WHERE USUCOD = '" + codigoUsuario.ToUpper() + "'");
+            sb.Append(" FROM USUARC LEFT JOIN SUBAR2 ON (USUCO1 = SUBCOD) LEFT JOIN USUAR1 ON(USUCO8 = USUCOD) LEFT JOIN DIRARC ON(USUCO1 = DIRCO3)  WHERE USUCOD = @Usuario");
 
             query = sb.ToString();
 
@@ -57,6 +57,7 @@ namespace CapaDatos
             {
                 using (iDB2Command cmd = new iDB2Command(query, conn))
                 {
+                    cmd.Parameters.AddWithValue("@Usuario", (codigoUsuario ?? string.Empty).ToUpper().Trim());
                     using (iDB2DataReader dr = cmd.ExecuteReader())
                     {
                         while (dr.Read())
@@ -173,7 +174,7 @@ namespace CapaDatos
             bool estadoExiste = false;
             sb.Append("SELECT ifnull(rtrim(ltrim(USUCOD)), '') AS CodigoUsuario, ifnull(rtrim(ltrim(USUNOM)), '') AS NombresUsuario, ifnull(rtrim(ltrim(USUAPE)), '') AS ApellidosUsuario, ifnull(rtrim(ltrim(USUTIP)), '') AS TipoIdentificacion,");
             sb.Append(" ifnull(rtrim(ltrim(USUCED)), '') AS CedulaUsuario , ifnull(rtrim(ltrim(USUCOR)), '') AS CorreoUsuario, ifnull(rtrim(ltrim(USUCLA)), '') AS ClaveUsuario, ifnull(rtrim(ltrim(USUEST)), '') AS EstadoActividad, ifnull(rtrim(ltrim(USUTI1)), '') AS TipoAplicacion");
-            sb.Append(" FROM USUARC WHERE USUCOD = '" + codigoUsuario.ToUpper() + "'");
+            sb.Append(" FROM USUARC WHERE USUCOD = @Usuario");
             query = sb.ToString();
             iDB2Command cmd;
             try
@@ -181,6 +182,7 @@ namespace CapaDatos
                 using (iDB2Connection oConexion = new iDB2Connection(ConexionDB2.CadenaConexion))
                 {
                     cmd = new iDB2Command(query, oConexion);
+                    cmd.Parameters.AddWithValue("@Usuario", (codigoUsuario ?? string.Empty).ToUpper().Trim());
                     oConexion.Open();
                     iDB2DataReader dr = cmd.ExecuteReader();
                     while (dr.Read())
@@ -213,7 +215,7 @@ namespace CapaDatos
             bool estadoExiste = false;
             sb.Append("SELECT ifnull(rtrim(ltrim(USUCOD)), '') AS CodigoUsuario, ifnull(rtrim(ltrim(USUNOM)), '') AS NombresUsuario, ifnull(rtrim(ltrim(USUAPE)), '') AS ApellidosUsuario, ifnull(rtrim(ltrim(USUTIP)), '') AS TipoIdentificacion,");
             sb.Append(" ifnull(rtrim(ltrim(USUCED)), '') AS CedulaUsuario , ifnull(rtrim(ltrim(USUCOR)), '') AS CorreoUsuario, ifnull(rtrim(ltrim(USUCLA)), '') AS ClaveUsuario, ifnull(rtrim(ltrim(USUEST)), '') AS EstadoActividad, ifnull(rtrim(ltrim(USUTI1)), '') AS TipoAplicacion");
-            sb.Append(" FROM USUARC WHERE USUCOD = '" + codigoUsuario + "' AND USUCLA ='" + contrasena + "'");
+            sb.Append(" FROM USUARC WHERE USUCOD = @Usuario AND USUCLA = @Contrasena");
             query = sb.ToString();
             iDB2Command cmd;
             try
@@ -221,6 +223,8 @@ namespace CapaDatos
                 using (iDB2Connection oConexion = new iDB2Connection(ConexionDB2.CadenaConexion))
                 {
                     cmd = new iDB2Command(query, oConexion);
+                    cmd.Parameters.AddWithValue("@Usuario", (codigoUsuario ?? string.Empty).Trim());
+                    cmd.Parameters.AddWithValue("@Contrasena", (contrasena ?? string.Empty).Trim());
                     oConexion.Open();
                     iDB2DataReader dr = cmd.ExecuteReader();
                     while (dr.Read())
@@ -248,9 +252,18 @@ namespace CapaDatos
         {
 
             string mensajeError = "";
-            if ((usuario.Trim().Length > 0) && (contrasena.Trim().Length > 0))
+            if (!string.IsNullOrWhiteSpace(usuario) && !string.IsNullOrWhiteSpace(contrasena))
             {
-                CadenaConexion = "DataSource = 190.152.8.185; UserID = " + usuario.ToUpper() + "; Password = " + contrasena.ToUpper() + "; Database = S10a1a05; DataCompression = True; ConnectionTimeout=30;";
+                string usuarioLimpio = usuario.Trim().ToUpper();
+                string contrasenaLimpia = contrasena.Trim().ToUpper();
+
+                // Prevención de Connection String Injection
+                if (usuarioLimpio.Contains(";") || usuarioLimpio.Contains("=") || contrasenaLimpia.Contains(";"))
+                {
+                    return "El usuario o contraseña contienen caracteres no permitidos.";
+                }
+
+                CadenaConexion = "DataSource = 190.152.8.185; UserID = " + usuarioLimpio + "; Password = " + contrasenaLimpia + "; Database = S10a1a05; DataCompression = True; ConnectionTimeout=30;";
                 iDB2Connection objetoConexion = new iDB2Connection(CadenaConexion);
                 try
                 {
@@ -314,13 +327,15 @@ namespace CapaDatos
                 + " ifnull(rtrim(ltrim(USUCOR)), '') AS Correo, ifnull(rtrim(ltrim(USUCLA)), '') AS Clave, ifnull(rtrim(ltrim(USUEST)), '') as EstadoActividad, ifnull(rtrim(ltrim(USUTI1)), '') as TipoAplicacion, "
                 + " ifnull(rtrim(ltrim(USUNUM)), '') as NumeroRuc, ifnull(rtrim(ltrim(USUUSU)), '') as UsuarioCreado, ifnull(rtrim(ltrim(USUFEC)), '') as FechaCreado, ifnull(rtrim(ltrim(USUHOR)), '') as HoraCreado, "
                 + " ifnull(rtrim(ltrim(USUUS1)), '') as UsuarioModificado, ifnull(rtrim(ltrim(USUFE1)), '') as FechaModificado,	ifnull(rtrim(ltrim(USUHO1)), '') as HoraModificado, ifnull(rtrim(ltrim(USUTIP)), '') as TipoIdentificacion, "
-                + " ifnull(rtrim(ltrim(USUCO5)), '') AS CodigoCiudad, ifnull(rtrim(ltrim(USUCO6)), '') AS CodigoDependencia, ifnull(USUAUX, 0) AS NumeroAleatorio  FROM USUARC WHERE  UPPER(USUCOR) = UPPER('" + usuario + "') AND USUCLA = '" + clave + "'";
+                + " ifnull(rtrim(ltrim(USUCO5)), '') AS CodigoCiudad, ifnull(rtrim(ltrim(USUCO6)), '') AS CodigoDependencia, ifnull(USUAUX, 0) AS NumeroAleatorio  FROM USUARC WHERE  UPPER(USUCOR) = UPPER(@Usuario) AND USUCLA = @Clave";
             iDB2Command cmd;
             try
             {
                 using (iDB2Connection oConexion = new iDB2Connection(ConexionDB2.CadenaConexion))
                 {
                     cmd = new iDB2Command(query, oConexion);
+                    cmd.Parameters.AddWithValue("@Usuario", (usuario ?? string.Empty).Trim());
+                    cmd.Parameters.AddWithValue("@Clave", (clave ?? string.Empty).Trim());
                     oConexion.Open();
                     iDB2DataReader dr = cmd.ExecuteReader();
                     while (dr.Read())
@@ -831,13 +846,14 @@ namespace CapaDatos
         public string ObtenerCodigoVerifivacion(string correo)
         {
             string numeroAleatorio = "0";
-            string query = "SELECT ifnull(USUAUX, 0) as NumeroAleatorio FROM USUARC WHERE USUCOR = '" + correo.Trim() + "'";
+            string query = "SELECT ifnull(USUAUX, 0) as NumeroAleatorio FROM USUARC WHERE USUCOR = @Correo";
             iDB2Command cmd;
             try
             {
                 using (iDB2Connection oConexion = new iDB2Connection(ConexionDB2.CadenaConexion))
                 {
                     cmd = new iDB2Command(query, oConexion);
+                    cmd.Parameters.AddWithValue("@Correo", (correo ?? string.Empty).Trim());
                     oConexion.Open();
                     iDB2DataReader dr = cmd.ExecuteReader();
                     while (dr.Read())
@@ -917,7 +933,7 @@ namespace CapaDatos
             try
             {
                 sbSol.Append("SELECT USUCOD AS USUARIO,CONCAT(TRIM(USUAPE), CONCAT(' ', TRIM(USUNOM))) AS NOMBRES, USUCOR AS CORREO, USUCO9 AS AEROPUERTO" +
-                    " FROM USUARC LEFT JOIN USUAR1 ON USUCO8 = USUCOD WHERE USUCOD='" + Usuario + "' ");
+                    " FROM USUARC LEFT JOIN USUAR1 ON USUCO8 = USUCOD WHERE USUCOD = @Usuario ");
 
                 query = sbSol.ToString();
                 iDB2Command cmd;
@@ -926,6 +942,7 @@ namespace CapaDatos
                 using (iDB2Connection oConexion = new iDB2Connection(ConexionDB2.CadenaConexion))
                 {
                     cmd = new iDB2Command(query, oConexion);
+                    cmd.Parameters.AddWithValue("@Usuario", (Usuario ?? string.Empty).Trim());
                     oConexion.Open();
                     iDB2DataReader dr = cmd.ExecuteReader();
 
@@ -1021,13 +1038,14 @@ namespace CapaDatos
         public tbUsuario ObtenerDatosUsuarioFinanciero(string codAeropuerto)
         {
             tbUsuario ioUsuario = new tbUsuario();
-            string query = "SELECT *FROM FIDAR8 where fidco7='" + codAeropuerto + "'";
+            string query = "SELECT *FROM FIDAR8 where fidco7 = @CodAeropuerto";
             iDB2Command cmd;
             try
             {
                 using (iDB2Connection oConexion = new iDB2Connection(ConexionDB2.CadenaConexion))
                 {
                     cmd = new iDB2Command(query, oConexion);
+                    cmd.Parameters.AddWithValue("@CodAeropuerto", (codAeropuerto ?? string.Empty).Trim());
                     oConexion.Open();
                     iDB2DataReader dr = cmd.ExecuteReader();
                     while (dr.Read())

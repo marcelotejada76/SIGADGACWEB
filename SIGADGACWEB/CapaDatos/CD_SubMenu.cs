@@ -48,12 +48,18 @@ namespace CapaDatos
             sb.Append(" INNER JOIN ROLAR2 ON(USUCO1 = ROLCO2 AND USUCO2 = ROLCO3 AND USUCO3 = ROLCO4 AND USUCO4 = ROLCO1)");
             sb.Append(" INNER JOIN MENAR1 ON(MENCO1 = ROLCO2 AND MENCO2 = ROLCO3 AND MENCO3 = ROLCO4 AND MENCO4 = ROLCO1)");
             sb.Append(" INNER JOIN SUBAR7 ON(MENCO1 = SUBC10 AND MENCO2 = SUBC11 AND MENCO3 = SUBC12 AND MENCO4 = SUBC13 AND MENCOD = SUBC14)");
-            sb.Append(" WHERE USUCOD = '" + codigoUsuario.ToUpper() + "' AND SUBC14 = '" + codigoMenu + "' AND SUBES4 = 1");
+            sb.Append(" WHERE USUCOD = @Usuario AND SUBC14 = @Menu AND SUBES4 = 1");
             query = sb.ToString();
+
+            Action<iDB2Command> configurarParams = (cmd) =>
+            {
+                cmd.Parameters.AddWithValue("@Usuario", (codigoUsuario ?? string.Empty).ToUpper().Trim());
+                cmd.Parameters.AddWithValue("@Menu", (codigoMenu ?? string.Empty).Trim());
+            };
 
             if (conexionExistente != null)
             {
-                EjecutarConsultaSubMenu(conexionExistente, query, listarSubMenu);
+                EjecutarConsultaSubMenu(conexionExistente, query, listarSubMenu, configurarParams);
             }
             else
             {
@@ -62,7 +68,7 @@ namespace CapaDatos
                     using (iDB2Connection oConexion = new iDB2Connection(ConexionDB2.CadenaConexion))
                     {
                         oConexion.Open();
-                        EjecutarConsultaSubMenu(oConexion, query, listarSubMenu);
+                        EjecutarConsultaSubMenu(oConexion, query, listarSubMenu, configurarParams);
                     }
                 }
                 catch (Exception ex)
@@ -94,13 +100,18 @@ namespace CapaDatos
             sb.Append(" INNER JOIN ROLAR2 ON(USUCO1 = ROLCO2 AND USUCO2 = ROLCO3 AND USUCO3 = ROLCO4 AND USUCO4 = ROLCO1)");
             sb.Append(" INNER JOIN MENAR1 ON(MENCO1 = ROLCO2 AND MENCO2 = ROLCO3 AND MENCO3 = ROLCO4 AND MENCO4 = ROLCO1)");
             sb.Append(" INNER JOIN SUBAR7 ON(MENCO1 = SUBC10 AND MENCO2 = SUBC11 AND MENCO3 = SUBC12 AND MENCO4 = SUBC13 AND MENCOD = SUBC14)");
-            sb.Append(" WHERE USUCOD = '" + codigoUsuario.ToUpper() + "' AND SUBES4 = 1");
+            sb.Append(" WHERE USUCOD = @Usuario AND SUBES4 = 1");
 
             string query = sb.ToString();
 
+            Action<iDB2Command> configurarParams = (cmd) =>
+            {
+                cmd.Parameters.AddWithValue("@Usuario", (codigoUsuario ?? string.Empty).ToUpper().Trim());
+            };
+
             if (conexionExistente != null)
             {
-                EjecutarConsultaSubMenu(conexionExistente, query, listarSubMenu);
+                EjecutarConsultaSubMenu(conexionExistente, query, listarSubMenu, configurarParams);
             }
             else
             {
@@ -109,7 +120,7 @@ namespace CapaDatos
                     using (iDB2Connection oConexion = new iDB2Connection(ConexionDB2.CadenaConexion))
                     {
                         oConexion.Open();
-                        EjecutarConsultaSubMenu(oConexion, query, listarSubMenu);
+                        EjecutarConsultaSubMenu(oConexion, query, listarSubMenu, configurarParams);
                     }
                 }
                 catch (Exception ex)
@@ -121,10 +132,14 @@ namespace CapaDatos
             return listarSubMenu;
         }
 
-        private void EjecutarConsultaSubMenu(iDB2Connection conexion, string query, List<tbSubMenu> listarSubMenu)
+        private void EjecutarConsultaSubMenu(iDB2Connection conexion, string query, List<tbSubMenu> listarSubMenu, Action<iDB2Command> configurarParametros = null)
         {
             using (iDB2Command cmd = new iDB2Command(query, conexion))
             {
+                if (configurarParametros != null)
+                {
+                    configurarParametros(cmd);
+                }
                 using (iDB2DataReader dr = cmd.ExecuteReader())
                 {
                     while (dr.Read())

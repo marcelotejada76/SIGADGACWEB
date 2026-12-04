@@ -1,0 +1,1656 @@
+@model CapaModelo.tbPolizaSeguro
+@{
+    ViewBag.Title = "Póliza de Seguro - " + ViewBag.Matricula;
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    string matriculaActual = ViewBag.Matricula != null ? ViewBag.Matricula.ToString() : (Model != null ? Model.CodigoPais_Matricula : "");
+    string fechaHoy = ViewBag.FechaHoy != null ? ViewBag.FechaHoy.ToString() : DateTime.Now.ToString("yyyyMMdd");
+    string correoUsuario = ViewBag.CorreoUsuario != null ? ViewBag.CorreoUsuario.ToString() : (Model != null ? (Model.CORREO ?? "") : "");
+    string nombreCompania = ViewBag.NombreCompania != null ? ViewBag.NombreCompania.ToString() : (Model != null ? (Model.NOMBRE_COMPANIA ?? "") : "");
+}
+
+<style>
+    .executive-card {
+        background: #ffffff;
+        border-radius: 12px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+        border: none;
+        overflow: hidden;
+        margin-bottom: 1.5rem;
+    }
+
+    .executive-header {
+        background: linear-gradient(135deg, #0f4c81 0%, #1e629f 100%);
+        color: white;
+        padding: 1.2rem 1.5rem;
+        border-bottom: none;
+    }
+
+        .executive-header h5 {
+            font-weight: 600;
+            letter-spacing: 0.4px;
+            margin: 0;
+            font-size: 1.15rem;
+        }
+
+    .data-sheet-section {
+        background-color: #ffffff;
+        border: 1px solid #e9ecef;
+        border-radius: 8px;
+        padding: 1.25rem 1.5rem;
+        margin-bottom: 1.25rem;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.02);
+    }
+
+    .section-title {
+        color: #0f4c81;
+        font-size: 1rem;
+        font-weight: 700;
+        border-bottom: 2px solid #f1f3f5;
+        padding-bottom: 0.65rem;
+        margin-bottom: 1.1rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .form-label-sm {
+        font-size: 0.75rem;
+        text-transform: uppercase;
+        color: #5c6b7a;
+        font-weight: 700;
+        letter-spacing: 0.4px;
+        margin-bottom: 0.3rem;
+        display: block;
+    }
+
+    .form-control-exec {
+        border-radius: 6px;
+        border: 1px solid #ced4da;
+        font-size: 0.92rem;
+        font-weight: 600;
+        color: #2c3e50;
+        height: calc(1.5em + 0.65rem + 2px);
+    }
+
+    textarea.form-control-exec {
+        height: auto;
+        font-weight: 500;
+    }
+
+    .form-control-exec:focus {
+        border-color: #0f4c81;
+        box-shadow: 0 0 0 0.2rem rgba(15, 76, 129, 0.2);
+    }
+
+    .readonly-field,
+    .form-control-exec:disabled {
+        background-color: #e9ecef !important;
+        color: #495057 !important;
+        cursor: not-allowed;
+    }
+
+    .cobertura-box {
+        background-color: #f8fbfd;
+        border: 1px solid #e3ebf3;
+        border-left: 4px solid #0f4c81;
+        border-radius: 8px;
+        padding: 0.9rem 1rem;
+        margin-bottom: 0.85rem;
+        transition: box-shadow 0.2s;
+    }
+
+        .cobertura-box:hover {
+            box-shadow: 0 2px 10px rgba(15, 76, 129, 0.08);
+        }
+
+    .cobertura-titulo {
+        font-size: 0.82rem;
+        font-weight: 700;
+        color: #0f4c81;
+        text-transform: uppercase;
+        margin-bottom: 0.6rem;
+        display: flex;
+        align-items: center;
+    }
+
+    .table-executive {
+        width: 100%;
+        margin-bottom: 0;
+        color: #2c3e50;
+    }
+
+        .table-executive thead th {
+            background-color: #f4f7fa;
+            color: #495057;
+            font-size: 0.78rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.4px;
+            border-bottom: 2px solid #e9ecef;
+            padding: 0.7rem 0.6rem;
+            white-space: nowrap;
+        }
+
+        .table-executive tbody td {
+            padding: 0.6rem;
+            vertical-align: middle;
+            border-bottom: 1px solid #f1f3f5;
+            font-size: 0.88rem;
+        }
+
+        .table-executive tbody tr:hover {
+            background-color: #f8fbfd;
+        }
+
+        .table-executive tbody tr.fila-anulada {
+            background-color: #fff5f5;
+            color: #7f1d1d;
+        }
+
+    .btn-primary-executive {
+        background-color: #0f4c81;
+        border-color: #0f4c81;
+        color: white;
+        font-weight: 600;
+        border-radius: 6px;
+        transition: all 0.2s;
+    }
+
+        .btn-primary-executive:hover {
+            background-color: #0b3b66;
+            color: white;
+        }
+
+    .badge-matricula {
+        background-color: #e3f2fd;
+        color: #0f4c81;
+        border: 1px solid #bbdefb;
+        font-size: 1rem;
+        padding: 0.35rem 0.85rem;
+        border-radius: 20px;
+        font-weight: 700;
+    }
+
+    .piloto-add-bar {
+        background-color: #f4f8fc;
+        border: 1px dashed #90b4d6;
+        border-radius: 8px;
+        padding: 1rem;
+        margin-bottom: 1rem;
+    }
+
+    .audit-bar {
+        font-size: 0.8rem;
+        color: #6c757d;
+        background: #f8f9fa;
+        border-radius: 6px;
+        padding: 0.5rem 0.85rem;
+        border: 1px solid #e9ecef;
+    }
+
+    .banner-anulada {
+        background-color: #ffebee;
+        border: 1px solid #ef9a9a;
+        border-left: 5px solid #c62828;
+        color: #7f1d1d;
+        border-radius: 8px;
+        padding: 0.9rem 1.2rem;
+        margin-bottom: 1.25rem;
+    }
+
+    .banner-impresa {
+        background-color: #e3f2fd;
+        border: 1px solid #90caf9;
+        border-left: 5px solid #1565c0;
+        color: #0d47a1;
+        border-radius: 8px;
+        padding: 0.85rem 1.2rem;
+        margin-bottom: 1.25rem;
+    }
+
+    .btn-disabled-soft {
+        opacity: 0.48;
+        cursor: not-allowed !important;
+    }
+</style>
+
+<section class="content-header pt-3 pb-2">
+    <div class="container-fluid">
+        <div class="row align-items-center">
+            <div class="col-md-7 d-flex align-items-center flex-wrap">
+                <h2 class="m-0 font-weight-bold mr-3" style="color: #2c3e50;">
+                    <i class="fas fa-shield-alt text-primary mr-2"></i>Póliza de Seguro
+                </h2>
+                <span class="badge-matricula">
+                    <i class="fas fa-plane mr-1"></i> @matriculaActual
+                </span>
+                @if (!string.IsNullOrWhiteSpace(nombreCompania))
+                {
+                    <span class="badge badge-light border text-dark ml-2 px-3 py-2" style="font-size: 0.9rem; border-radius: 20px;">
+                        <i class="fas fa-building text-primary mr-1"></i> @nombreCompania
+                    </span>
+                }
+            </div>
+            <div class="col-md-5 text-md-right mt-2 mt-md-0">
+                <a href="@Url.Action("ListadoMatriculas", "AeronaveComponente")" class="btn btn-outline-secondary font-weight-bold">
+                    <i class="fas fa-arrow-left mr-1"></i> Volver al Listado
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<div class="container-fluid pb-4">
+
+    <!-- HISTORIAL DE PÓLIZAS REGISTRADAS PARA LA MATRÍCULA -->
+    <div class="executive-card">
+        <div class="executive-header d-flex justify-content-between align-items-center">
+            <h5><i class="fas fa-history mr-2"></i> Pólizas Registradas para @matriculaActual</h5>
+            <button type="button" class="btn btn-sm btn-light font-weight-bold text-primary" id="btnNuevaPoliza">
+                <i class="fas fa-plus-circle mr-1"></i> Nueva Póliza
+            </button>
+        </div>
+        <div class="card-body p-3">
+            <div class="table-responsive">
+                <table id="tbHistorialPolizas" class="table table-executive table-sm">
+                    <thead>
+                        <tr>
+                            <th class="text-center">N° Cert.</th>
+                            <th>Fecha Registro</th>
+                            <th>Permiso Operación</th>
+                            <th>Resp. Civil (Desde)</th>
+                            <th>Resp. Civil (Hasta)</th>
+                            <th class="text-center">Estado</th>
+                            <th class="text-center">Impresión</th>
+                            <th class="text-center" style="min-width: 280px;">Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td colspan="8" class="text-center text-muted py-3">
+                                <i class="fas fa-spinner fa-spin mr-1"></i> Cargando pólizas registradas...
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- FORMULARIO DE REGISTRO / EDICIÓN DE PÓLIZA Y PILOTOS -->
+    <form id="frmPolizaSeguro" autocomplete="off">
+        <div class="executive-card">
+            <div class="executive-header d-flex justify-content-between align-items-center flex-wrap">
+                <h5><i class="fas fa-file-contract mr-2"></i> Registro de Póliza de Seguro y Pilotos</h5>
+                <span id="badgeModoFormulario" class="badge badge-success px-3 py-2" style="font-size: 0.85rem;">
+                    <i class="fas fa-plus mr-1"></i> Nuevo Registro
+                </span>
+            </div>
+
+            <div class="card-body p-4 bg-light">
+
+                <!-- BANNER SI LA PÓLIZA ESTÁ ANULADA -->
+                <div id="divBannerAnulada" class="banner-anulada" style="display:none;">
+                    <div class="font-weight-bold mb-1">
+                        <i class="fas fa-ban mr-2"></i> PÓLIZA ANULADA — Solo Lectura
+                    </div>
+                    <div class="small">
+                        <strong>Observación / Motivo de Anulación:</strong>
+                        <span id="lblObsAnulacionBanner">-</span>
+                    </div>
+                </div>
+
+                <!-- BANNER SI LA PÓLIZA YA FUE IMPRESA -->
+                <div id="divBannerImpresa" class="banner-impresa" style="display:none;">
+                    <i class="fas fa-lock mr-2"></i>
+                    <strong>Póliza Impresa:</strong> Esta póliza ya fue impresa, por lo que la edición se encuentra desactivada. Puede reimprimirla o anularla indicando un motivo.
+                </div>
+
+                <!-- SECCIÓN 1: CABECERA TBPOLIZASEGURO -->
+                <div class="data-sheet-section">
+                    <div class="section-title d-flex justify-content-between align-items-center">
+                        <span><i class="fas fa-plane-departure mr-2"></i> Datos Generales de la Póliza</span>
+                        <small class="text-muted font-weight-normal">Formato de fecha: Año-Mes-Día</small>
+                    </div>
+                    <div class="row">
+                        @*<div class="col-md-3">*@
+                        @*<div class="form-group">
+                    <label class="form-label-sm">N° Certificado (ID)</label>
+                    <input type="text" id="txtNumeroCertificado" class="form-control form-control-exec readonly-field" value="Automático" readonly="readonly" />
+                </div>
+            </div>*@
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label class="form-label-sm">Aeronave (Matrícula)</label>
+                                <input type="text" id="txtMatricula" class="form-control form-control-exec readonly-field" value="@matriculaActual" readonly="readonly" />
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label class="form-label-sm">Fecha Registro <span class="text-danger">*</span></label>
+                                <input type="date" id="txtFechaRegistro" class="form-control form-control-exec" required />
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label class="form-label-sm">Compañía Asociada</label>
+                                <input type="text" id="txtNombreCompania" class="form-control form-control-exec readonly-field" value="@(string.IsNullOrWhiteSpace(nombreCompania) ? "-" : nombreCompania)" readonly="readonly" />
+                            </div>
+                        </div>
+
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label class="form-label-sm">Permiso de Operación</label>
+                                <input type="text" id="txtPermisoOperacion" class="form-control form-control-exec text-uppercase campo-editable" placeholder="Ingrese el permiso de operación" maxlength="100" />
+                            </div>
+                        </div>
+                        @*<div class="col-md-6">
+                            <div class="form-group">
+                                <label class="form-label-sm">Correo Electrónico (Usuario)</label>
+                                <input type="email" id="txtCorreo" class="form-control form-control-exec readonly-field" value="@correoUsuario" readonly="readonly" />
+                            </div>
+                        </div>*@
+                    </div>
+                    <!-- COBERTURAS (DESDE / HASTA) -->
+                    <div class="row mt-2">
+                        <!-- Responsabilidad Civil -->
+                        <div class="col-md-6">
+                            <div class="cobertura-box">
+                                <div class="cobertura-titulo"><i class="fas fa-balance-scale mr-2"></i> Responsabilidad Civil</div>
+                                <div class="row">
+                                    <div class="col-6">
+                                        <label class="form-label-sm">Fec. Desde Resp. Civil</label>
+                                        <input type="date" id="txtFecDesdeRespCivil" class="form-control form-control-exec campo-editable" />
+                                    </div>
+                                    <div class="col-6">
+                                        <label class="form-label-sm">Fec. Hasta Resp. Civil</label>
+                                        <input type="date" id="txtFecHastaRespCivil" class="form-control form-control-exec campo-editable" />
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- Accidentes Personales -->
+                        <div class="col-md-6">
+                            <div class="cobertura-box">
+                                <div class="cobertura-titulo"><i class="fas fa-user-injured mr-2"></i> Accidentes Personales</div>
+                                <div class="row">
+                                    <div class="col-6">
+                                        <label class="form-label-sm">Fec. Desde</label>
+                                        <input type="date" id="txtFecDesdeAccPers" class="form-control form-control-exec campo-editable" />
+                                    </div>
+                                    <div class="col-6">
+                                        <label class="form-label-sm">Fec. Hasta</label>
+                                        <input type="date" id="txtFecHastaAccPers" class="form-control form-control-exec campo-editable" />
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- Pérdida de Licencia -->
+                        <div class="col-md-6">
+                            <div class="cobertura-box">
+                                <div class="cobertura-titulo"><i class="fas fa-id-card mr-2"></i> Pérdida de Licencia</div>
+                                <div class="row">
+                                    <div class="col-6">
+                                        <label class="form-label-sm">Fec. Desde</label>
+                                        <input type="date" id="txtFecDesdePerdidaLic" class="form-control form-control-exec campo-editable" />
+                                    </div>
+                                    <div class="col-6">
+                                        <label class="form-label-sm">Fec. Hasta</label>
+                                        <input type="date" id="txtFecHastaPerdidaLic" class="form-control form-control-exec campo-editable" />
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- Muerte Natural -->
+                        <div class="col-md-6">
+                            <div class="cobertura-box">
+                                <div class="cobertura-titulo"><i class="fas fa-heartbeat mr-2"></i> Muerte Natural</div>
+                                <div class="row">
+                                    <div class="col-6">
+                                        <label class="form-label-sm">Fec. Desde</label>
+                                        <input type="date" id="txtFecDesdeMuerteNat" class="form-control form-control-exec campo-editable" />
+                                    </div>
+                                    <div class="col-6">
+                                        <label class="form-label-sm">Fec. Hasta</label>
+                                        <input type="date" id="txtFecHastaMuerteNat" class="form-control form-control-exec campo-editable" />
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- Gastos Médicos Tierra -->
+                        <div class="col-md-6">
+                            <div class="cobertura-box">
+                                <div class="cobertura-titulo"><i class="fas fa-briefcase-medical mr-2"></i> Gastos Médicos (Tierra)</div>
+                                <div class="row">
+                                    <div class="col-6">
+                                        <label class="form-label-sm">Fec. Desde</label>
+                                        <input type="date" id="txtFecDesdeGastosMed" class="form-control form-control-exec campo-editable" />
+                                    </div>
+                                    <div class="col-6">
+                                        <label class="form-label-sm">Fec. Hasta</label>
+                                        <input type="date" id="txtFecHastaGastosMed" class="form-control form-control-exec campo-editable" />
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- Caución -->
+                        <div class="col-md-6">
+                            <div class="cobertura-box">
+                                <div class="cobertura-titulo"><i class="fas fa-file-signature mr-2"></i> Caución</div>
+                                <div class="row">
+                                    <div class="col-6">
+                                        <label class="form-label-sm">Fec. Desde</label>
+                                        <input type="date" id="txtFecDesdeCaucion" class="form-control form-control-exec campo-editable" />
+                                    </div>
+                                    <div class="col-6">
+                                        <label class="form-label-sm">Fec. Hasta</label>
+                                        <input type="date" id="txtFecHastaCaucion" class="form-control form-control-exec campo-editable" />
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- CAPACIDADES: NIBRAS / PASAJEROS / TRIPULACIÓN -->
+                    <div class="row border-top pt-3 mt-2">
+                        <div class="col-md-4">
+                            <div class="form-group">
+                                <label class="form-label-sm">Nibras (N. Libras)</label>
+                                <input type="number" id="txtNibras" class="form-control form-control-exec campo-editable" min="0" value="0" placeholder="0" />
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="form-group">
+                                <label class="form-label-sm">Pasajeros</label>
+                                <input type="number" id="txtPasajeros" class="form-control form-control-exec campo-editable" min="0" value="0" placeholder="0" />
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="form-group">
+                                <label class="form-label-sm">Tripulación</label>
+                                <input type="number" id="txtTripulacion" class="form-control form-control-exec campo-editable" min="0" value="0" placeholder="0" />
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row border-top pt-3 mt-2">
+                        <div class="col-md-3">
+                            <div class="form-group">
+                                <label class="form-label-sm">Incluye Instrucción (Y/N)</label>
+                                <select id="ddlIncluyeInstruccion" class="form-control form-control-exec campo-editable">
+                                    <option value="N">N - No</option>
+                                    <option value="Y">Y - Sí</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                        <!-- OBSERVACIÓN GENERAL -->
+                        <div class="row">
+                            <div class="col-md-12">
+                                <div class="form-group mb-0">
+                                    <label class="form-label-sm">Observación</label>
+                                    <textarea id="txtObservacion" class="form-control form-control-exec text-uppercase campo-editable" rows="2" maxlength="250" placeholder="INGRESE OBSERVACIONES GENERALES DE LA PÓLIZA..."></textarea>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- SECCIÓN 2: DETALLE DE PILOTOS (TBPOLIZASEGUROPILOTO - OPPAR6) -->
+                    <div class="data-sheet-section">
+                        <div class="section-title d-flex justify-content-between align-items-center">
+                            <span><i class="fas fa-user-tie mr-2"></i> Pilotos Autorizados en la Póliza</span>
+                            <span class="badge badge-info px-2 py-1" id="lblContadorPilotos">0 Pilotos</span>
+                        </div>
+                        <!-- Barra para agregar / editar piloto -->
+                        <div class="piloto-add-bar" id="divBarraAgregarPiloto">
+                            <input type="hidden" id="hdnIndexPilotoEdicion" value="-1" />
+                            <div class="row align-items-end">
+                                <div class="col-md-4">
+                                    <label class="form-label-sm">Nombres y Apellidos <span class="text-danger">*</span></label>
+                                    <input type="text" id="txtPilotoNombres" class="form-control form-control-exec text-uppercase campo-editable" placeholder="Ej. MARCELO TEJADA" maxlength="80" />
+                                </div>
+                                <div class="col-md-2 mt-2 mt-md-0">
+                                    <label class="form-label-sm">Edad</label>
+                                    <input type="number" id="txtPilotoEdad" class="form-control form-control-exec campo-editable" min="18" max="99" placeholder="Ej. 35" />
+                                </div>
+                                <div class="col-md-2 mt-2 mt-md-0">
+                                    <label class="form-label-sm">Licencia <span class="text-danger">*</span></label>
+                                    <input type="text" id="txtPilotoLicencia" class="form-control form-control-exec text-uppercase campo-editable" placeholder="Ej. 121241" maxlength="30" />
+                                </div>
+                                <div class="col-md-2 mt-2 mt-md-0">
+                                    <label class="form-label-sm">Horas Vuelo</label>
+                                    <input type="number" id="txtPilotoHoras" class="form-control form-control-exec campo-editable" min="0" placeholder="Ej. 120" />
+                                </div>
+                                <div class="col-md-2 mt-3 mt-md-0">
+                                    <button type="button" id="btnAgregarPiloto" class="btn btn-primary-executive btn-block campo-editable">
+                                        <i class="fas fa-user-plus mr-1"></i> Agregar
+                                    </button>
+                                    <button type="button" id="btnCancelarEdicionPiloto" class="btn btn-outline-secondary btn-sm btn-block mt-1" style="display:none;">
+                                        Cancelar
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- Tabla de Pilotos -->
+                        <div class="table-responsive">
+                            <table id="tbPilotos" class="table table-executive table-bordered table-sm">
+                                <thead>
+                                    <tr>
+                                        <th class="text-center" style="width: 50px;">#</th>
+                                        <th>Nombres y Apellidos</th>
+                                        <th class="text-center" style="width: 90px;">Edad</th>
+                                        <th style="width: 180px;">Licencia</th>
+                                        <th class="text-center" style="width: 130px;">Horas Vuelo</th>
+                                        <th class="text-center" style="width: 140px;">Acciones</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td colspan="6" class="text-center text-muted py-3">
+                                            No hay pilotos agregados a esta póliza. Use el formulario superior para agregar pilotos.
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <!-- BARRA DE AUDITORÍA (VISIBLE AL CONSULTAR / EDITAR) -->
+                    <div id="divAuditoria" class="audit-bar mb-3" style="display:none;">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <i class="fas fa-user-check text-success mr-1"></i>
+                                <strong>Creación:</strong> <span id="lblAuditoriaCr">-</span>
+                            </div>
+                            <div class="col-md-6">
+                                <i class="fas fa-user-edit text-info mr-1"></i>
+                                <strong>Última Modificación:</strong> <span id="lblAuditoriaMd">-</span>
+                            </div>
+                        </div>
+                    </div>
+                    <!-- BOTONES DE ACCIÓN DEL FORMULARIO -->
+                    <div class="d-flex justify-content-between align-items-center flex-wrap pt-2">
+                        <div class="mb-2 mb-md-0">
+                            <button type="button" id="btnImprimirActual" class="btn btn-info font-weight-bold mr-2 px-3" style="display:none;">
+                                <i class="fas fa-file-signature mr-1"></i> Firmar e Imprimir Póliza
+                            </button>
+                            <button type="button" id="btnAnularActual" class="btn btn-danger font-weight-bold px-3" style="display:none;">
+                                <i class="fas fa-ban mr-1"></i> Anular Póliza
+                            </button>
+                        </div>
+                        <div>
+                            <button type="button" id="btnLimpiarFormulario" class="btn btn-outline-secondary font-weight-bold mr-2 px-4">
+                                <i class="fas fa-plus-circle mr-1"></i> Nueva Póliza
+                            </button>
+                            <button type="button" id="btnGuardarPoliza" class="btn btn-primary-executive font-weight-bold px-4 shadow-sm">
+                                <i class="fas fa-save mr-2"></i> Registrar Nueva Póliza
+                            </button>
+                        </div>
+                    </div>
+                </div>
+        </div>
+    </form>
+</div>
+
+<!-- MODAL DE ANULACIÓN DE PÓLIZA -->
+<div class="modal fade" id="modalAnularPoliza" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" role="document">
+        <div class="modal-content" style="border-radius: 10px; border: none; box-shadow: 0 10px 30px rgba(0,0,0,0.2);">
+            <div class="modal-header bg-danger text-white" style="border-radius: 10px 10px 0 0;">
+                <h5 class="modal-title font-weight-bold">
+                    <i class="fas fa-ban mr-2"></i> Anular Póliza de Seguro
+                </h5>
+                <button type="button" class="close text-white" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body p-4">
+                <input type="hidden" id="hdnAnularCert" value="0" />
+                <input type="hidden" id="hdnAnularFecha" value="" />
+
+                <div class="alert alert-light border mb-3">
+                    <div><strong>Aeronave:</strong> <span id="lblAnularMatricula" class="text-primary font-weight-bold">@matriculaActual</span></div>
+                    <div><strong>N° Certificado:</strong> <span id="lblAnularCert" class="font-weight-bold">-</span></div>
+                    <div><strong>Fecha Registro:</strong> <span id="lblAnularFecha" class="font-weight-bold">-</span></div>
+                </div>
+
+                <div class="form-group mb-0">
+                    <label class="form-label-sm">Observación / Motivo de Anulación <span class="text-danger">*</span></label>
+                    <textarea id="txtObservacionAnulacion" class="form-control form-control-exec text-uppercase" rows="4" maxlength="250" placeholder="DESCRIBA OBLIGATORIAMENTE EL MOTIVO POR EL CUAL SE ANULA ESTA PÓLIZA..."></textarea>
+                    <small class="text-muted">Esta acción marcará la póliza como <strong>ANULADA</strong> y no podrá ser revertida ni editada.</small>
+                </div>
+            </div>
+            <div class="modal-footer bg-light" style="border-radius: 0 0 10px 10px;">
+                <button type="button" class="btn btn-secondary font-weight-bold" data-dismiss="modal">Cancelar</button>
+                <button type="button" id="btnConfirmarAnulacion" class="btn btn-danger font-weight-bold px-4">
+                    <i class="fas fa-ban mr-1"></i> Confirmar Anulación
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL DE FIRMA ELECTRÓNICA E IMPRESIÓN -->
+<div class="modal fade" id="modalFirmarPoliza" tabindex="-1" role="dialog" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" role="document">
+        <div class="modal-content" style="border-radius: 10px; border: none; box-shadow: 0 10px 30px rgba(0,0,0,0.2);">
+            <div class="modal-header text-white" style="background: linear-gradient(135deg, #0f4c81 0%, #1d6fa5 100%); border-radius: 10px 10px 0 0;">
+                <h5 class="modal-title font-weight-bold">
+                    <i class="fas fa-file-signature mr-2"></i> Firmar Electrónicamente e Imprimir Póliza
+                </h5>
+                <button type="button" class="close text-white" data-dismiss="modal" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+            <div class="modal-body p-4">
+                <input type="hidden" id="hdnFirmarCert" value="0" />
+                <input type="hidden" id="hdnFirmarFecha" value="" />
+
+                <div class="alert alert-light border mb-3 py-2">
+                    <div><strong>Aeronave:</strong> <span class="text-primary font-weight-bold">@matriculaActual</span></div>
+                    <div><strong>N° Certificado:</strong> <span id="lblFirmarCert" class="font-weight-bold">-</span></div>
+                    <div><strong>Fecha Registro:</strong> <span id="lblFirmarFecha" class="font-weight-bold">-</span></div>
+                </div>
+
+                <div id="divEstadoCertificadoSistema" class="alert alert-info py-2 px-3 mb-3" style="font-size: 0.88rem;">
+                    <i class="fas fa-spinner fa-spin mr-1"></i> Verificando certificado digital registrado del usuario...
+                </div>
+
+                <div class="form-group mb-3">
+                    <label class="form-label-sm d-block mb-2">Método de Firma Electrónica</label>
+                    <div class="custom-control custom-radio mb-2">
+                        <input type="radio" id="rbCertSistema" name="metodoFirmaPoliza" value="sistema" class="custom-control-input">
+                        <label class="custom-control-label font-weight-bold" for="rbCertSistema">
+                            Usar certificado digital registrado en el sistema
+                        </label>
+                    </div>
+                    <div class="custom-control custom-radio">
+                        <input type="radio" id="rbCertArchivo" name="metodoFirmaPoliza" value="archivo" class="custom-control-input">
+                        <label class="custom-control-label font-weight-bold" for="rbCertArchivo">
+                            Cargar archivo de firma electrónica (.p12 / .pfx)
+                        </label>
+                    </div>
+                </div>
+
+                <div id="divCargarCertificado" class="border rounded p-3 bg-light" style="display:none;">
+                    <div class="form-group mb-3">
+                        <label class="form-label-sm">Archivo de Certificado (.p12 / .pfx) <span class="text-danger">*</span></label>
+                        <input type="file" id="fileCertificadoP12" class="form-control-file" accept=".p12,.pfx" />
+                    </div>
+                    <div class="form-group mb-0">
+                        <label class="form-label-sm">Contraseña del Certificado <span class="text-danger">*</span></label>
+                        <div class="input-group">
+                            <input type="password" id="txtClaveCertificado" class="form-control form-control-exec" autocomplete="off" placeholder="Ingrese la clave de su firma electrónica" />
+                            <div class="input-group-append">
+                                <button type="button" id="btnToggleClaveCert" class="btn btn-outline-secondary" title="Mostrar / Ocultar contraseña">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <small class="text-muted">La clave y el archivo se utilizan únicamente en memoria para firmar el PDF y no se almacenan.</small>
+                    </div>
+                </div>
+
+                <div class="mt-3 text-muted" style="font-size: 0.82rem;">
+                    <i class="fas fa-shield-alt text-primary mr-1"></i>
+                    Al confirmar, el PDF será firmado electrónicamente con código QR de verificación, almacenado en <strong>C:\PolizaSeguros</strong>, enviado por correo electrónico y la póliza quedará marcada como <strong>IMPRESA</strong>.
+                </div>
+            </div>
+            <div class="modal-footer bg-light" style="border-radius: 0 0 10px 10px;">
+                <button type="button" class="btn btn-secondary font-weight-bold" data-dismiss="modal">Cancelar</button>
+                <button type="button" id="btnConfirmarFirmaImpresion" class="btn btn-primary-executive font-weight-bold px-4">
+                    <i class="fas fa-file-signature mr-1"></i> Firmar e Imprimir PDF
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section scripts {
+    <script>
+        (function () {
+            const matriculaActual = '@matriculaActual';
+            const fechaHoyYYYYMMDD = '@fechaHoy';
+            const correoUsuarioActual = '@Html.Raw(HttpUtility.JavaScriptStringEncode(correoUsuario ?? ""))';
+
+            const urlListarPolizas = '@Url.Action("ListarPolizasPorMatricula", "AeronaveComponente")';
+            const urlObtenerPoliza = '@Url.Action("ObtenerPolizaSeguro", "AeronaveComponente")';
+            const urlGuardarPoliza = '@Url.Action("GuardarPolizaSeguro", "AeronaveComponente")';
+            const urlAnularPoliza = '@Url.Action("AnularPolizaSeguro", "AeronaveComponente")';
+            const urlImprimirPoliza = '@Url.Action("ImprimirPolizaSeguro", "AeronaveComponente")';
+            const urlVerificarFirma = '@Url.Action("VerificarFirmaElectronicaPoliza", "AeronaveComponente")';
+            const urlImprimirPolizaFirmada = '@Url.Action("ImprimirPolizaSeguroFirmada", "AeronaveComponente")';
+
+            let listaPilotos = [];
+            let modoEdicion = false;
+            let soloLectura = false;
+            let numeroCertificadoActual = 0;
+            let fechaRegistroOriginal = "";
+            let polizaActualImpresa = false;
+            let polizaActualFirmada = false;
+            let polizaActualAnulada = false;
+
+            // --- UTILIDADES ---
+            function esAnulado(estado) {
+                const v = String(estado || "").trim().toUpperCase();
+                return v === "AN" || v === "ANULADO" || v === "ANULADA" || v === "N" || v === "I" || v === "INACTIVO" || v === "0";
+            }
+
+            function esImpreso(estadoImp) {
+                const v = String(estadoImp || "").trim().toUpperCase();
+                return v === "S" || v === "SI" || v === "Y" || v === "1" || v === "IMPRESO" || v === "IMPRESA" || v === "IM";
+            }
+
+            function yyyymmddToInput(val) {
+                if (!val) return "";
+                const limpio = String(val).replace(/[^0-9]/g, "");
+                if (limpio.length !== 8 || limpio === "00000000") return "";
+                return limpio.substring(0, 4) + "-" + limpio.substring(4, 6) + "-" + limpio.substring(6, 8);
+            }
+
+            function inputToYyyymmdd(val) {
+                if (!val) return "";
+                return String(val).replace(/-/g, "").trim();
+            }
+
+            function formatFechaLegible(val) {
+                if (!val) return "-";
+                const limpio = String(val).replace(/[^0-9]/g, "");
+                if (limpio.length !== 8 || limpio === "00000000") return "-";
+                return limpio.substring(0, 4) + "-" + limpio.substring(4, 6) + "-" + limpio.substring(6, 8);
+            }
+
+            function escapeHtml(texto) {
+                return $("<div>").text(texto || "").html();
+            }
+
+            function aplicarBloqueoFormulario(bloquear) {
+                soloLectura = bloquear;
+                $(".campo-editable").prop("disabled", bloquear);
+                if (bloquear) {
+                    $("#divBarraAgregarPiloto").hide();
+                    $("#btnGuardarPoliza").prop("disabled", true).hide();
+                } else {
+                    $("#divBarraAgregarPiloto").show();
+                    $("#btnGuardarPoliza").prop("disabled", false).show();
+                }
+                renderTablaPilotos();
+            }
+
+            // --- INICIALIZACIÓN ---
+            $(document).ready(function () {
+                resetearFormulario();
+                cargarHistorialPolizas(true);
+
+                $("#btnNuevaPoliza, #btnLimpiarFormulario").on("click", function () {
+                    resetearFormulario();
+                    $("html, body").animate({ scrollTop: $("#frmPolizaSeguro").offset().top - 70 }, 300);
+                });
+
+                $("#btnAgregarPiloto").on("click", function () {
+                    agregarOActualizarPiloto();
+                });
+
+                $("#btnCancelarEdicionPiloto").on("click", function () {
+                    limpiarInputsPiloto();
+                });
+
+                $("#txtPilotoNombres, #txtPilotoEdad, #txtPilotoLicencia, #txtPilotoHoras").on("keypress", function (e) {
+                    if (e.which === 13) {
+                        e.preventDefault();
+                        agregarOActualizarPiloto();
+                    }
+                });
+
+                $("#btnGuardarPoliza").on("click", function () {
+                    guardarPoliza();
+                });
+
+                $("#btnImprimirActual").on("click", function () {
+                    imprimirPoliza(numeroCertificadoActual, fechaRegistroOriginal, polizaActualFirmada);
+                });
+
+                $("#btnAnularActual").on("click", function () {
+                    abrirModalAnulacion(numeroCertificadoActual, fechaRegistroOriginal);
+                });
+
+                $("#btnConfirmarAnulacion").on("click", function () {
+                    confirmarAnulacion();
+                });
+
+                $("input[name='metodoFirmaPoliza']").on("change", function () {
+                    actualizarVistaMetodoFirma();
+                });
+
+                $("#btnToggleClaveCert").on("click", function () {
+                    const $input = $("#txtClaveCertificado");
+                    const esPass = $input.attr("type") === "password";
+                    $input.attr("type", esPass ? "text" : "password");
+                    $(this).find("i").toggleClass("fa-eye fa-eye-slash");
+                });
+
+                $("#btnConfirmarFirmaImpresion").on("click", function () {
+                    confirmarFirmaEImpresion();
+                });
+
+                $("#modalFirmarPoliza").on("hidden.bs.modal", function () {
+                    $("#fileCertificadoP12").val("");
+                    $("#txtClaveCertificado").val("").attr("type", "password");
+                    $("#btnToggleClaveCert i").removeClass("fa-eye-slash").addClass("fa-eye");
+                });
+            });
+
+            // --- HISTORIAL DE PÓLIZAS ---
+            function cargarHistorialPolizas(autoCargarPrimera) {
+                const $tbody = $("#tbHistorialPolizas tbody");
+                $tbody.html('<tr><td colspan="8" class="text-center text-muted py-3"><i class="fas fa-spinner fa-spin mr-1"></i> Consultando pólizas...</td></tr>');
+
+                $.ajax({
+                    url: urlListarPolizas,
+                    type: "GET",
+                    cache: false,
+                    dataType: "json",
+                    data: { matricula: matriculaActual },
+                    success: function (resp) {
+                        $tbody.empty();
+                        if (!resp || !resp.Success) {
+                            $tbody.html(`<tr><td colspan="8" class="text-center text-danger py-3">${escapeHtml(resp ? resp.Message : "Error al cargar historial.")}</td></tr>`);
+                            return;
+                        }
+
+                        const datos = resp.Data || [];
+                        if (datos.length === 0) {
+                            $tbody.html('<tr><td colspan="8" class="text-center text-muted py-3"><i class="fas fa-info-circle text-info mr-1"></i> No existen pólizas registradas para esta matrícula. Complete el formulario inferior para registrar la primera póliza.</td></tr>');
+                            return;
+                        }
+
+                        $.each(datos, function (i, item) {
+                            const cert = parseInt(item.NUMEROCERTIFICADO, 10) || 0;
+                            const fechaReg = String(item.FECHA_REGISTRO || "").trim();
+                            const anulada = esAnulado(item.ESTADO);
+                            const impresa = esImpreso(item.ESTADOEMPRESION);
+                            const yaFirmada = Boolean(item.DOCUMENTO_FIRMADO);
+
+                            const badgeEstado = anulada
+                                ? '<span class="badge badge-danger px-2 py-1"><i class="fas fa-ban mr-1"></i>ANULADA</span>'
+                                : '<span class="badge badge-success px-2 py-1"><i class="fas fa-check-circle mr-1"></i>ACTIVA</span>';
+
+                            const badgeImp = impresa
+                                ? '<span class="badge badge-info px-2 py-1"><i class="fas fa-print mr-1"></i>IMPRESA</span>'
+                                : '<span class="badge badge-secondary px-2 py-1">PENDIENTE</span>';
+
+                            const esFilaActiva = modoEdicion && (
+                                (cert > 0 && numeroCertificadoActual === cert) ||
+                                (cert === 0 && fechaRegistroOriginal === fechaReg)
+                            );
+
+                            let clasesFila = [];
+                            if (anulada) clasesFila.push("fila-anulada");
+                            if (esFilaActiva) clasesFila.push("table-primary");
+                            const attrClase = clasesFila.length > 0 ? ` class="${clasesFila.join(" ")}"` : "";
+
+                            // Cuando la póliza está IMPRESA o ANULADA, el botón Editar se desactiva
+                            const bloquearEditar = impresa || anulada;
+                            const tituloEditar = anulada
+                                ? "Póliza anulada, no se puede editar"
+                                : (impresa ? "Póliza ya impresa, edición desactivada" : "Editar póliza");
+
+                            const btnEditarHtml = bloquearEditar
+                                ? `<button type="button" class="btn btn-sm btn-outline-secondary font-weight-bold mr-1 btn-disabled-soft" disabled title="${tituloEditar}"><i class="fas fa-edit"></i> Editar</button>`
+                                : `<button type="button" class="btn btn-sm btn-outline-primary font-weight-bold mr-1 btn-cargar-poliza" data-cert="${cert}" data-fecha="${escapeHtml(fechaReg)}" title="Editar póliza"><i class="fas fa-edit"></i> Editar</button>`;
+
+                            const btnVerHtml = bloquearEditar
+                                ? `<button type="button" class="btn btn-sm btn-outline-dark font-weight-bold mr-1 btn-cargar-poliza" data-cert="${cert}" data-fecha="${escapeHtml(fechaReg)}" title="Consultar detalle"><i class="fas fa-eye"></i></button>`
+                                : '';
+
+                            const btnImprimirHtml = anulada
+                                ? `<button type="button" class="btn btn-sm btn-outline-secondary font-weight-bold mr-1 btn-disabled-soft" disabled title="Póliza anulada, no se puede imprimir"><i class="fas fa-print"></i> Imprimir</button>`
+                                : `<button type="button" class="btn btn-sm btn-outline-info font-weight-bold mr-1 btn-imprimir-poliza" data-cert="${cert}" data-fecha="${escapeHtml(fechaReg)}" data-firmada="${yaFirmada ? "1" : "0"}" title="${yaFirmada ? "Abrir PDF firmado electrónicamente" : "Firmar e Imprimir Póliza (PDF)"}"><i class="fas fa-print"></i> Imprimir</button>`;
+
+                            const btnAnularHtml = anulada
+                                ? `<button type="button" class="btn btn-sm btn-outline-secondary font-weight-bold btn-disabled-soft" disabled title="Ya se encuentra anulada"><i class="fas fa-ban"></i> Anular</button>`
+                                : `<button type="button" class="btn btn-sm btn-outline-danger font-weight-bold btn-anular-poliza" data-cert="${cert}" data-fecha="${escapeHtml(fechaReg)}" title="Anular Póliza"><i class="fas fa-ban"></i> Anular</button>`;
+
+                            const tr = `
+                                <tr data-row-cert="${cert}" data-row-fecha="${escapeHtml(fechaReg)}"${attrClase}>
+                                    <td class="text-center font-weight-bold">
+                                        <span class="badge badge-light border px-2 py-1" style="font-size:0.85rem;">${cert > 0 ? ("#" + cert) : "-"}</span>
+                                    </td>
+                                    <td class="font-weight-bold text-primary">${escapeHtml(formatFechaLegible(fechaReg))}</td>
+                                    <td>${escapeHtml(item.PERMISO_OPERACION || "-")}</td>
+                                    <td>${escapeHtml(formatFechaLegible(item.FECHA_DESDE_RESPONSABILIDAD_CIVIL))}</td>
+                                    <td>${escapeHtml(formatFechaLegible(item.FECHA_HASTA_RESPONSABILIDAD_CIVL))}</td>
+                                    <td class="text-center">${badgeEstado}</td>
+                                    <td class="text-center">${badgeImp}</td>
+                                    <td class="text-center" style="white-space: nowrap;">
+                                        ${btnEditarHtml}
+                                        ${btnVerHtml}
+                                        ${btnImprimirHtml}
+                                        ${btnAnularHtml}
+                                    </td>
+                                </tr>`;
+                            $tbody.append(tr);
+                        });
+
+                        if (autoCargarPrimera && datos.length > 0) {
+                            const primera = datos[0];
+                            cargarPolizaParaEdicion(parseInt(primera.NUMEROCERTIFICADO, 10) || 0, String(primera.FECHA_REGISTRO || "").trim(), false);
+                        }
+                    },
+                    error: function () {
+                        $tbody.html('<tr><td colspan="8" class="text-center text-danger py-3">Error de comunicación con el servidor.</td></tr>');
+                    }
+                });
+            }
+
+            // Eventos delegados del historial
+            $(document).on("click", ".btn-cargar-poliza", function () {
+                const cert = parseInt($(this).attr("data-cert"), 10) || 0;
+                const fechaReg = $(this).attr("data-fecha") || "";
+                cargarPolizaParaEdicion(cert, fechaReg, true);
+            });
+
+            $(document).on("click", ".btn-imprimir-poliza", function () {
+                const cert = parseInt($(this).attr("data-cert"), 10) || 0;
+                const fechaReg = $(this).attr("data-fecha") || "";
+                const yaFirmada = $(this).attr("data-firmada") === "1";
+                imprimirPoliza(cert, fechaReg, yaFirmada);
+            });
+
+            $(document).on("click", ".btn-anular-poliza", function () {
+                const cert = parseInt($(this).attr("data-cert"), 10) || 0;
+                const fechaReg = $(this).attr("data-fecha") || "";
+                abrirModalAnulacion(cert, fechaReg);
+            });
+
+            // --- FIRMAR ELECTRÓNICAMENTE E IMPRIMIR PÓLIZA (PDF) Y DESACTIVAR EDICIÓN ---
+            function actualizarVistaMetodoFirma() {
+                const metodo = $("input[name='metodoFirmaPoliza']:checked").val();
+                if (metodo === "archivo") {
+                    $("#divCargarCertificado").slideDown(150);
+                } else {
+                    $("#divCargarCertificado").slideUp(150);
+                }
+            }
+
+            function imprimirPoliza(cert, fechaReg, yaFirmada) {
+                // Si el documento ya está impreso y firmado electrónicamente, abrir el PDF directamente sin solicitar firma
+                if (yaFirmada) {
+                    const urlPdf = urlImprimirPoliza
+                        + "?matricula=" + encodeURIComponent(matriculaActual)
+                        + "&numeroCertificado=" + encodeURIComponent(cert || 0)
+                        + "&fechaRegistro=" + encodeURIComponent(fechaReg || "");
+                    window.open(urlPdf, "_blank");
+                    return;
+                }
+
+                $("#hdnFirmarCert").val(cert || 0);
+                $("#hdnFirmarFecha").val(fechaReg || "");
+                $("#lblFirmarCert").text(cert > 0 ? ("#" + cert) : "-");
+                $("#lblFirmarFecha").text(formatFechaLegible(fechaReg));
+                $("#fileCertificadoP12").val("");
+                $("#txtClaveCertificado").val("");
+
+                const $estado = $("#divEstadoCertificadoSistema");
+                $estado.removeClass("alert-success alert-warning alert-danger").addClass("alert-info")
+                    .html('<i class="fas fa-spinner fa-spin mr-1"></i> Verificando certificado digital registrado del usuario...');
+
+                $("#rbCertSistema").prop("disabled", true).prop("checked", false);
+                $("#rbCertArchivo").prop("checked", true);
+                $("#divCargarCertificado").show();
+                $("#modalFirmarPoliza").modal("show");
+
+                $.ajax({
+                    url: urlVerificarFirma,
+                    type: "GET",
+                    cache: false,
+                    dataType: "json",
+                    success: function (resp) {
+                        if (resp && resp.Success && resp.TieneCertificadoValido) {
+                            const infoVenc = resp.FechaVencimiento ? (" (vigente hasta " + escapeHtml(resp.FechaVencimiento) + ")") : "";
+                            $estado.removeClass("alert-info alert-warning alert-danger").addClass("alert-success")
+                                .html('<i class="fas fa-check-circle mr-1"></i> <strong>Certificado registrado disponible:</strong> ' + escapeHtml(resp.NombreArchivoCertificado || "Certificado activo") + infoVenc);
+                            $("#rbCertSistema").prop("disabled", false).prop("checked", true);
+                            $("#rbCertArchivo").prop("checked", false);
+                            actualizarVistaMetodoFirma();
+                        } else {
+                            const msg = (resp && resp.Mensaje) ? resp.Mensaje : "No se encontró un certificado activo registrado en el sistema.";
+                            $estado.removeClass("alert-info alert-success alert-danger").addClass("alert-warning")
+                                .html('<i class="fas fa-exclamation-triangle mr-1"></i> ' + escapeHtml(msg));
+                            $("#rbCertSistema").prop("disabled", true).prop("checked", false);
+                            $("#rbCertArchivo").prop("checked", true);
+                            actualizarVistaMetodoFirma();
+                        }
+                    },
+                    error: function () {
+                        $estado.removeClass("alert-info alert-success alert-warning").addClass("alert-danger")
+                            .html('<i class="fas fa-times-circle mr-1"></i> No se pudo verificar el certificado registrado. Puede cargar su archivo .p12 / .pfx.');
+                        $("#rbCertSistema").prop("disabled", true).prop("checked", false);
+                        $("#rbCertArchivo").prop("checked", true);
+                        actualizarVistaMetodoFirma();
+                    }
+                });
+            }
+
+            function confirmarFirmaEImpresion() {
+                const cert = parseInt($("#hdnFirmarCert").val(), 10) || 0;
+                const fechaReg = $("#hdnFirmarFecha").val() || "";
+                const usarSistema = $("input[name='metodoFirmaPoliza']:checked").val() === "sistema";
+
+                const formData = new FormData();
+                formData.append("matricula", matriculaActual);
+                formData.append("numeroCertificado", cert);
+                formData.append("fechaRegistro", fechaReg);
+                formData.append("usarCertificadoSistema", usarSistema ? "true" : "false");
+
+                if (!usarSistema) {
+                    const fileInput = document.getElementById("fileCertificadoP12");
+                    const archivo = fileInput && fileInput.files ? fileInput.files[0] : null;
+                    const clave = $("#txtClaveCertificado").val() || "";
+
+                    if (!archivo) {
+                        Swal.fire("Archivo requerido", "Debe seleccionar su archivo de certificado digital (.p12 o .pfx).", "warning");
+                        return;
+                    }
+                    if (!clave) {
+                        Swal.fire("Contraseña requerida", "Debe ingresar la contraseña de su firma electrónica.", "warning");
+                        $("#txtClaveCertificado").focus();
+                        return;
+                    }
+                    formData.append("archivoCertificado", archivo);
+                    formData.append("claveCertificado", clave);
+                }
+
+                const $btn = $("#btnConfirmarFirmaImpresion");
+                $btn.prop("disabled", true).html('<i class="fas fa-spinner fa-spin mr-1"></i> Firmando documento...');
+
+                fetch(urlImprimirPolizaFirmada, {
+                    method: "POST",
+                    body: formData,
+                    credentials: "same-origin"
+                })
+                .then(function (response) {
+                    const contentType = (response.headers.get("content-type") || "").toLowerCase();
+                    if (response.ok && contentType.indexOf("application/pdf") !== -1) {
+                        const nombreArchivo = response.headers.get("X-Nombre-Archivo")
+                            || ("Poliza_" + matriculaActual + "_Cert" + (cert > 0 ? cert : fechaReg) + ".pdf");
+                        return response.blob().then(function (blob) {
+                            return { esPdf: true, blob: blob, nombreArchivo: nombreArchivo };
+                        });
+                    }
+                    return response.json().catch(function () {
+                        return { Success: false, Message: "Ocurrió un error inesperado al firmar el documento." };
+                    }).then(function (jsonData) {
+                        return { esPdf: false, data: jsonData };
+                    });
+                })
+                .then(function (resultado) {
+                    if (resultado.esPdf) {
+                        const blobUrl = URL.createObjectURL(resultado.blob);
+                        const ventana = window.open(blobUrl, "_blank");
+                        if (!ventana) {
+                            const link = document.createElement("a");
+                            link.href = blobUrl;
+                            link.download = resultado.nombreArchivo;
+                            document.body.appendChild(link);
+                            link.click();
+                            document.body.removeChild(link);
+                        }
+
+                        $("#modalFirmarPoliza").modal("hide");
+
+                        // Recargar historial y formulario para reflejar estado IMPRESA y desactivar Editar
+                        cargarHistorialPolizas(false);
+                        if (modoEdicion && ((cert > 0 && numeroCertificadoActual === cert) || (cert === 0 && fechaRegistroOriginal === fechaReg))) {
+                            cargarPolizaParaEdicion(cert, fechaReg, false);
+                        }
+
+                        Swal.fire(
+                            "Documento Firmado e Impreso",
+                            "La póliza fue firmada electrónicamente, guardada en C:\\PolizaSeguros y enviada por correo electrónico.",
+                            "success"
+                        );
+                    } else {
+                        const msg = (resultado.data && resultado.data.Message)
+                            ? resultado.data.Message
+                            : "No se pudo firmar electrónicamente el documento.";
+                        Swal.fire("No se pudo firmar", msg, "warning");
+                    }
+                })
+                .catch(function () {
+                    Swal.fire("Error", "Error de comunicación con el servidor al intentar firmar la póliza.", "error");
+                })
+                .finally(function () {
+                    $btn.prop("disabled", false).html('<i class="fas fa-file-signature mr-1"></i> Firmar e Imprimir PDF');
+                });
+            }
+
+            // --- ANULAR PÓLIZA (REEMPLAZA ELIMINACIÓN) ---
+            function abrirModalAnulacion(cert, fechaReg) {
+                $("#hdnAnularCert").val(cert || 0);
+                $("#hdnAnularFecha").val(fechaReg || "");
+                $("#lblAnularCert").text(cert > 0 ? ("#" + cert) : "-");
+                $("#lblAnularFecha").text(formatFechaLegible(fechaReg));
+                $("#txtObservacionAnulacion").val("");
+                $("#modalAnularPoliza").modal("show");
+                setTimeout(function () { $("#txtObservacionAnulacion").focus(); }, 350);
+            }
+
+            function confirmarAnulacion() {
+                const cert = parseInt($("#hdnAnularCert").val(), 10) || 0;
+                const fechaReg = $("#hdnAnularFecha").val() || "";
+                const obsAnulacion = ($("#txtObservacionAnulacion").val() || "").trim().toUpperCase();
+
+                if (obsAnulacion.length < 5) {
+                    Swal.fire("Observación requerida", "Debe ingresar el motivo por el cual se anula la póliza (mínimo 5 caracteres).", "warning");
+                    $("#txtObservacionAnulacion").focus();
+                    return;
+                }
+
+                $("#btnConfirmarAnulacion").prop("disabled", true);
+                Swal.fire({
+                    title: "Anulando póliza...",
+                    allowOutsideClick: false,
+                    didOpen: function () { Swal.showLoading(); }
+                });
+
+                $.ajax({
+                    url: urlAnularPoliza,
+                    type: "POST",
+                    dataType: "json",
+                    data: {
+                        matricula: matriculaActual,
+                        numeroCertificado: cert,
+                        fechaRegistro: fechaReg,
+                        observacionAnulacion: obsAnulacion
+                    },
+                    success: function (resp) {
+                        if (resp && resp.Success) {
+                            $("#modalAnularPoliza").modal("hide");
+                            Swal.fire("Póliza Anulada", resp.Message, "success").then(function () {
+                                cargarHistorialPolizas(false);
+                                cargarPolizaParaEdicion(cert, fechaReg, false);
+                            });
+                        } else {
+                            Swal.fire("Atención", (resp && resp.Message) || "No se pudo anular la póliza.", "warning");
+                        }
+                    },
+                    error: function () {
+                        Swal.fire("Error", "Error al comunicarse con el servidor para anular la póliza.", "error");
+                    },
+                    complete: function () {
+                        $("#btnConfirmarAnulacion").prop("disabled", false);
+                    }
+                });
+            }
+
+            // --- CARGAR PÓLIZA EN EL FORMULARIO ---
+            function cargarPolizaParaEdicion(cert, fechaReg, hacerScroll) {
+                const fechaLimpia = String(fechaReg || "").trim();
+                const certNum = parseInt(cert, 10) || 0;
+                if (certNum <= 0 && !fechaLimpia) return;
+
+                if (hacerScroll) {
+                    Swal.fire({
+                        title: "Cargando póliza...",
+                        allowOutsideClick: false,
+                        didOpen: function () { Swal.showLoading(); }
+                    });
+                }
+
+                $.ajax({
+                    url: urlObtenerPoliza,
+                    type: "GET",
+                    cache: false,
+                    dataType: "json",
+                    data: { matricula: matriculaActual, numeroCertificado: certNum, fechaRegistro: fechaLimpia },
+                    success: function (resp) {
+                        if (hacerScroll) {
+                            Swal.close();
+                        }
+                        if (!resp || !resp.Success || !resp.Data) {
+                            Swal.fire("Atención", (resp && resp.Message) || "No se pudo cargar la póliza.", "warning");
+                            return;
+                        }
+
+                        const p = resp.Data;
+                        modoEdicion = true;
+                        numeroCertificadoActual = parseInt(p.NUMEROCERTIFICADO, 10) || 0;
+                        fechaRegistroOriginal = String(p.FECHA_REGISTRO || fechaLimpia).trim();
+                        polizaActualAnulada = esAnulado(p.ESTADO);
+                        polizaActualImpresa = esImpreso(p.ESTADOEMPRESION);
+                        polizaActualFirmada = Boolean(p.DOCUMENTO_FIRMADO);
+
+                        $("#txtNumeroCertificado").val(numeroCertificadoActual > 0 ? numeroCertificadoActual : "Sin asignar");
+                        $("#txtMatricula").val(p.CodigoPais_Matricula || matriculaActual);
+                        $("#txtFechaRegistro").val(yyyymmddToInput(fechaRegistroOriginal)).prop("disabled", true).addClass("readonly-field");
+
+                        $("#txtPermisoOperacion").val(p.PERMISO_OPERACION || "");
+                        $("#txtCorreo").val(p.CORREO || correoUsuarioActual);
+                        $("#txtObservacion").val((p.OBSERVACION || "").toUpperCase());
+
+                        $("#txtFecDesdeRespCivil").val(yyyymmddToInput(p.FECHA_DESDE_RESPONSABILIDAD_CIVIL));
+                        $("#txtFecHastaRespCivil").val(yyyymmddToInput(p.FECHA_HASTA_RESPONSABILIDAD_CIVL));
+                        $("#txtFecDesdePerdidaLic").val(yyyymmddToInput(p.FECHA_DESDE_PERDIDA_LICENCIA));
+                        $("#txtFecHastaPerdidaLic").val(yyyymmddToInput(p.FECHA_HASTA_PERDIDA_LICENCIA));
+                        $("#txtFecDesdeAccPers").val(yyyymmddToInput(p.FECHA_DESDE_ACCIDENTE_PERSONAL));
+                        $("#txtFecHastaAccPers").val(yyyymmddToInput(p.FECHA_HASTA_ACCIDENTE_PERSONAL));
+                        $("#txtFecDesdeMuerteNat").val(yyyymmddToInput(p.FECHA_DESDE_MUERTE_NATURAL));
+                        $("#txtFecHastaMuerteNat").val(yyyymmddToInput(p.FECHA_HASTA_MUERTE_NATURAL));
+                        $("#txtFecDesdeGastosMed").val(yyyymmddToInput(p.FECHA_DESDE_GASTOS_MEDICOS));
+                        $("#txtFecHastaGastosMed").val(yyyymmddToInput(p.FECHA_HASTA_GASTOS_MEDICOS));
+                        $("#txtFecDesdeCaucion").val(yyyymmddToInput(p.FECHA_DESDE_CAUCION));
+                        $("#txtFecHastaCaucion").val(yyyymmddToInput(p.FECHA_HASTA_CAUCION));
+
+                        $("#txtNibras").val(p.NLIBRAS || 0);
+                        $("#txtPasajeros").val(p.PASAJEROS || 0);
+                        $("#txtTripulacion").val(p.TRIPULACION || 0);
+                        $("#ddlIncluyeInstruccion").val((p.INCLUYE_INSTRUCCION || "N").toUpperCase() === "Y" ? "Y" : "N");
+
+                        listaPilotos = (p.ListaPilotos || []).map(function (pil) {
+                            return {
+                                Matricula: pil.Matricula || matriculaActual,
+                                FECHA_REGISTRO: pil.FECHA_REGISTRO || fechaRegistroOriginal,
+                                NUMEROCERTIFICADO: pil.NUMEROCERTIFICADO || numeroCertificadoActual,
+                                NOMBRES_APELLIDOS: pil.NOMBRES_APELLIDOS || "",
+                                EDAD: parseInt(pil.EDAD, 10) || 0,
+                                LICENCIA: pil.LICENCIA || "",
+                                HORAS_VUELO: pil.HORAS_VUELO || "",
+                                USER_CR: pil.USER_CR || "",
+                                DATE_CR: pil.DATE_CR || "",
+                                HORA_CR: pil.HORA_CR || ""
+                            };
+                        });
+
+                        limpiarInputsPiloto();
+
+                        // Resaltar fila activa
+                        $("#tbHistorialPolizas tbody tr").removeClass("table-primary");
+                        if (numeroCertificadoActual > 0) {
+                            $(`#tbHistorialPolizas tbody tr[data-row-cert="${numeroCertificadoActual}"]`).addClass("table-primary");
+                        } else {
+                            $(`#tbHistorialPolizas tbody tr[data-row-fecha="${fechaRegistroOriginal}"]`).addClass("table-primary");
+                        }
+
+                        // Banners y bloqueo según estado (Anulada / Impresa / Editable)
+                        const etiquetaId = numeroCertificadoActual > 0 ? ("Cert. #" + numeroCertificadoActual + " | ") : "";
+                        if (polizaActualAnulada) {
+                            $("#lblObsAnulacionBanner").text(p.OBSERVACIONANULACION || "Sin observación registrada");
+                            $("#divBannerAnulada").show();
+                            $("#divBannerImpresa").hide();
+                            $("#badgeModoFormulario")
+                                .removeClass("badge-success badge-warning badge-info text-dark")
+                                .addClass("badge-danger")
+                                .html('<i class="fas fa-ban mr-1"></i> ' + escapeHtml(etiquetaId + formatFechaLegible(fechaRegistroOriginal)) + ' (ANULADA)');
+                            $("#btnImprimirActual").hide();
+                            $("#btnAnularActual").hide();
+                            aplicarBloqueoFormulario(true);
+                        } else if (polizaActualImpresa) {
+                            $("#divBannerAnulada").hide();
+                            $("#divBannerImpresa").show();
+                            $("#badgeModoFormulario")
+                                .removeClass("badge-success badge-warning badge-danger text-dark")
+                                .addClass("badge-info")
+                                .html('<i class="fas fa-lock mr-1"></i> ' + escapeHtml(etiquetaId + formatFechaLegible(fechaRegistroOriginal)) + ' (IMPRESA)');
+                            $("#btnImprimirActual")
+                                .html(polizaActualFirmada
+                                    ? '<i class="fas fa-print mr-1"></i> Imprimir PDF Firmado'
+                                    : '<i class="fas fa-file-signature mr-1"></i> Firmar e Imprimir Póliza')
+                                .show();
+                            $("#btnAnularActual").show();
+                            aplicarBloqueoFormulario(true);
+                        } else {
+                            $("#divBannerAnulada").hide();
+                            $("#divBannerImpresa").hide();
+                            $("#badgeModoFormulario")
+                                .removeClass("badge-success badge-danger badge-info")
+                                .addClass("badge-warning text-dark")
+                                .html('<i class="fas fa-edit mr-1"></i> Editando ' + escapeHtml(etiquetaId + formatFechaLegible(fechaRegistroOriginal)));
+                            $("#btnGuardarPoliza").html('<i class="fas fa-save mr-2"></i> Guardar Cambios');
+                            $("#btnImprimirActual")
+                                .html('<i class="fas fa-file-signature mr-1"></i> Firmar e Imprimir Póliza')
+                                .show();
+                            $("#btnAnularActual").show();
+                            aplicarBloqueoFormulario(false);
+                        }
+
+                        // Auditoría
+                        const crTxt = [p.USER_CR, formatFechaLegible(p.DATE_CR), p.HORA_CR].filter(function (v) { return v && v !== "-"; }).join(" | ") || "-";
+                        const mdTxt = [p.USER_MD, formatFechaLegible(p.DATE_MD), p.HORA_MD].filter(function (v) { return v && v !== "-"; }).join(" | ") || "Sin modificaciones";
+                        $("#lblAuditoriaCr").text(crTxt);
+                        $("#lblAuditoriaMd").text(mdTxt);
+                        $("#divAuditoria").show();
+
+                        if (hacerScroll) {
+                            $("html, body").animate({ scrollTop: $("#frmPolizaSeguro").offset().top - 70 }, 350);
+                        }
+                    },
+                    error: function () {
+                        if (hacerScroll) {
+                            Swal.close();
+                        }
+                        Swal.fire("Error", "No se pudo consultar el detalle de la póliza.", "error");
+                    }
+                });
+            }
+
+            function resetearFormulario() {
+                modoEdicion = false;
+                numeroCertificadoActual = 0;
+                fechaRegistroOriginal = "";
+                polizaActualAnulada = false;
+                polizaActualImpresa = false;
+                polizaActualFirmada = false;
+
+                $("#txtNumeroCertificado").val("Automático");
+                $("#txtMatricula").val(matriculaActual);
+                $("#txtFechaRegistro").val(yyyymmddToInput(fechaHoyYYYYMMDD)).prop("disabled", false).removeClass("readonly-field");
+
+                $("#txtPermisoOperacion").val("");
+                $("#txtCorreo").val(correoUsuarioActual);
+                $("#txtObservacion").val("");
+
+                $("#txtFecDesdeRespCivil, #txtFecHastaRespCivil").val("");
+                $("#txtFecDesdePerdidaLic, #txtFecHastaPerdidaLic").val("");
+                $("#txtFecDesdeAccPers, #txtFecHastaAccPers").val("");
+                $("#txtFecDesdeMuerteNat, #txtFecHastaMuerteNat").val("");
+                $("#txtFecDesdeGastosMed, #txtFecHastaGastosMed").val("");
+                $("#txtFecDesdeCaucion, #txtFecHastaCaucion").val("");
+
+                $("#txtNibras").val(0);
+                $("#txtPasajeros").val(0);
+                $("#txtTripulacion").val(0);
+                $("#ddlIncluyeInstruccion").val("N");
+
+                listaPilotos = [];
+                limpiarInputsPiloto();
+
+                $("#divBannerAnulada").hide();
+                $("#divBannerImpresa").hide();
+                $("#btnImprimirActual").hide();
+                $("#btnAnularActual").hide();
+                $("#divAuditoria").hide();
+
+                $("#tbHistorialPolizas tbody tr").removeClass("table-primary");
+
+                $("#badgeModoFormulario")
+                    .removeClass("badge-warning badge-danger badge-info text-dark")
+                    .addClass("badge-success")
+                    .html('<i class="fas fa-plus mr-1"></i> Nuevo Registro');
+
+                $("#btnGuardarPoliza").html('<i class="fas fa-save mr-2"></i> Registrar Nueva Póliza');
+
+                aplicarBloqueoFormulario(false);
+            }
+
+            // --- GESTIÓN DE PILOTOS (TBPOLIZASEGUROPILOTO) ---
+            function limpiarInputsPiloto() {
+                $("#hdnIndexPilotoEdicion").val("-1");
+                $("#txtPilotoNombres").val("");
+                $("#txtPilotoEdad").val("");
+                $("#txtPilotoLicencia").val("");
+                $("#txtPilotoHoras").val("");
+                $("#btnAgregarPiloto").html('<i class="fas fa-user-plus mr-1"></i> Agregar');
+                $("#btnCancelarEdicionPiloto").hide();
+            }
+
+            function agregarOActualizarPiloto() {
+                if (soloLectura) return;
+
+                const nombres = ($("#txtPilotoNombres").val() || "").trim().toUpperCase();
+                const edad = parseInt($("#txtPilotoEdad").val(), 10) || 0;
+                const licencia = ($("#txtPilotoLicencia").val() || "").trim().toUpperCase();
+                const horas = ($("#txtPilotoHoras").val() || "").trim();
+
+                if (!nombres) {
+                    Swal.fire("Campo requerido", "Ingrese los Nombres y Apellidos del piloto.", "warning");
+                    $("#txtPilotoNombres").focus();
+                    return;
+                }
+                if (!licencia) {
+                    Swal.fire("Campo requerido", "Ingrese el número de Licencia del piloto.", "warning");
+                    $("#txtPilotoLicencia").focus();
+                    return;
+                }
+
+                const idxEdit = parseInt($("#hdnIndexPilotoEdicion").val(), 10);
+
+                const duplicado = listaPilotos.some(function (p, idx) {
+                    return idx !== idxEdit && (p.LICENCIA || "").toUpperCase() === licencia;
+                });
+                if (duplicado) {
+                    Swal.fire("Piloto duplicado", `La licencia ${licencia} ya se encuentra registrada en esta póliza.`, "warning");
+                    return;
+                }
+
+                if (idxEdit >= 0 && idxEdit < listaPilotos.length) {
+                    listaPilotos[idxEdit].NOMBRES_APELLIDOS = nombres;
+                    listaPilotos[idxEdit].EDAD = edad;
+                    listaPilotos[idxEdit].LICENCIA = licencia;
+                    listaPilotos[idxEdit].HORAS_VUELO = horas || "0";
+                } else {
+                    listaPilotos.push({
+                        Matricula: matriculaActual,
+                        FECHA_REGISTRO: inputToYyyymmdd($("#txtFechaRegistro").val()),
+                        NUMEROCERTIFICADO: numeroCertificadoActual,
+                        NOMBRES_APELLIDOS: nombres,
+                        EDAD: edad,
+                        LICENCIA: licencia,
+                        HORAS_VUELO: horas || "0",
+                        USER_CR: "",
+                        DATE_CR: "",
+                        HORA_CR: ""
+                    });
+                }
+
+                limpiarInputsPiloto();
+                renderTablaPilotos();
+                $("#txtPilotoNombres").focus();
+            }
+
+            function renderTablaPilotos() {
+                const $tbody = $("#tbPilotos tbody");
+                $tbody.empty();
+                $("#lblContadorPilotos").text(listaPilotos.length + (listaPilotos.length === 1 ? " Piloto" : " Pilotos"));
+
+                if (listaPilotos.length === 0) {
+                    $tbody.html('<tr><td colspan="6" class="text-center text-muted py-3">No hay pilotos agregados a esta póliza.</td></tr>');
+                    return;
+                }
+
+                $.each(listaPilotos, function (i, pil) {
+                    const accionesHtml = soloLectura
+                        ? '<span class="text-muted small"><i class="fas fa-lock"></i> Bloqueado</span>'
+                        : `<button type="button" class="btn btn-sm btn-outline-primary mr-1 btn-editar-piloto" data-index="${i}" title="Editar piloto"><i class="fas fa-pen"></i></button>
+                           <button type="button" class="btn btn-sm btn-outline-danger btn-eliminar-piloto" data-index="${i}" title="Quitar piloto"><i class="fas fa-times"></i></button>`;
+
+                    const tr = `
+                        <tr>
+                            <td class="text-center font-weight-bold text-muted">${i + 1}</td>
+                            <td class="font-weight-bold">${escapeHtml(pil.NOMBRES_APELLIDOS)}</td>
+                            <td class="text-center">${pil.EDAD > 0 ? pil.EDAD : "-"}</td>
+                            <td><span class="badge badge-light border px-2 py-1" style="font-size:0.85rem;">${escapeHtml(pil.LICENCIA)}</span></td>
+                            <td class="text-center font-weight-bold">${escapeHtml(pil.HORAS_VUELO || "0")}</td>
+                            <td class="text-center">${accionesHtml}</td>
+                        </tr>`;
+                    $tbody.append(tr);
+                });
+            }
+
+            $(document).on("click", ".btn-editar-piloto", function () {
+                if (soloLectura) return;
+                const idx = parseInt($(this).attr("data-index"), 10);
+                if (idx >= 0 && idx < listaPilotos.length) {
+                    const pil = listaPilotos[idx];
+                    $("#hdnIndexPilotoEdicion").val(idx);
+                    $("#txtPilotoNombres").val(pil.NOMBRES_APELLIDOS);
+                    $("#txtPilotoEdad").val(pil.EDAD > 0 ? pil.EDAD : "");
+                    $("#txtPilotoLicencia").val(pil.LICENCIA);
+                    $("#txtPilotoHoras").val(pil.HORAS_VUELO);
+                    $("#btnAgregarPiloto").html('<i class="fas fa-check mr-1"></i> Actualizar');
+                    $("#btnCancelarEdicionPiloto").show();
+                    $("#txtPilotoNombres").focus();
+                }
+            });
+
+            $(document).on("click", ".btn-eliminar-piloto", function () {
+                if (soloLectura) return;
+                const idx = parseInt($(this).attr("data-index"), 10);
+                if (idx >= 0 && idx < listaPilotos.length) {
+                    listaPilotos.splice(idx, 1);
+                    limpiarInputsPiloto();
+                    renderTablaPilotos();
+                }
+            });
+
+            // --- VALIDACIÓN Y GUARDADO ---
+            function validarRangoFechas(nombreCobertura, desdeId, hastaId) {
+                const desde = inputToYyyymmdd($(desdeId).val());
+                const hasta = inputToYyyymmdd($(hastaId).val());
+                if (desde && hasta && desde > hasta) {
+                    Swal.fire("Fechas inválidas", `En "${nombreCobertura}", la Fecha Desde no puede ser mayor que la Fecha Hasta.`, "warning");
+                    return false;
+                }
+                return true;
+            }
+
+            function guardarPoliza() {
+                if (soloLectura) return;
+
+                const fechaRegistro = modoEdicion && fechaRegistroOriginal
+                    ? fechaRegistroOriginal
+                    : inputToYyyymmdd($("#txtFechaRegistro").val());
+
+                if (!fechaRegistro || fechaRegistro.length !== 8) {
+                    Swal.fire("Campo obligatorio", "Debe seleccionar una Fecha de Registro válida.", "warning");
+                    $("#txtFechaRegistro").focus();
+                    return;
+                }
+
+                if (($("#txtPilotoNombres").val() || "").trim() !== "" || ($("#txtPilotoLicencia").val() || "").trim() !== "") {
+                    Swal.fire("Piloto pendiente", "Tiene datos de un piloto sin agregar. Presione 'Agregar' o limpie los campos de piloto antes de guardar.", "info");
+                    return;
+                }
+
+                if (!validarRangoFechas("Responsabilidad Civil", "#txtFecDesdeRespCivil", "#txtFecHastaRespCivil")) return;
+                if (!validarRangoFechas("Accidentes Personales", "#txtFecDesdeAccPers", "#txtFecHastaAccPers")) return;
+                if (!validarRangoFechas("Pérdida de Licencia", "#txtFecDesdePerdidaLic", "#txtFecHastaPerdidaLic")) return;
+                if (!validarRangoFechas("Muerte Natural", "#txtFecDesdeMuerteNat", "#txtFecHastaMuerteNat")) return;
+                if (!validarRangoFechas("Gastos Médicos", "#txtFecDesdeGastosMed", "#txtFecHastaGastosMed")) return;
+                if (!validarRangoFechas("Caución", "#txtFecDesdeCaucion", "#txtFecHastaCaucion")) return;
+
+                const polizaData = {
+                    CodigoPais_Matricula: matriculaActual,
+                    FECHA_REGISTRO: fechaRegistro,
+                    NUMEROCERTIFICADO: modoEdicion ? numeroCertificadoActual : 0,
+                    PERMISO_OPERACION: ($("#txtPermisoOperacion").val() || "").trim().toUpperCase(),
+                    CORREO: ($("#txtCorreo").val() || correoUsuarioActual).trim(),
+                    OBSERVACION: ($("#txtObservacion").val() || "").trim().toUpperCase(),
+                    FECHA_DESDE_RESPONSABILIDAD_CIVIL: inputToYyyymmdd($("#txtFecDesdeRespCivil").val()),
+                    FECHA_HASTA_RESPONSABILIDAD_CIVL: inputToYyyymmdd($("#txtFecHastaRespCivil").val()),
+                    FECHA_DESDE_PERDIDA_LICENCIA: inputToYyyymmdd($("#txtFecDesdePerdidaLic").val()),
+                    FECHA_HASTA_PERDIDA_LICENCIA: inputToYyyymmdd($("#txtFecHastaPerdidaLic").val()),
+                    FECHA_DESDE_ACCIDENTE_PERSONAL: inputToYyyymmdd($("#txtFecDesdeAccPers").val()),
+                    FECHA_HASTA_ACCIDENTE_PERSONAL: inputToYyyymmdd($("#txtFecHastaAccPers").val()),
+                    FECHA_DESDE_MUERTE_NATURAL: inputToYyyymmdd($("#txtFecDesdeMuerteNat").val()),
+                    FECHA_HASTA_MUERTE_NATURAL: inputToYyyymmdd($("#txtFecHastaMuerteNat").val()),
+                    FECHA_DESDE_GASTOS_MEDICOS: inputToYyyymmdd($("#txtFecDesdeGastosMed").val()),
+                    FECHA_HASTA_GASTOS_MEDICOS: inputToYyyymmdd($("#txtFecHastaGastosMed").val()),
+                    FECHA_DESDE_CAUCION: inputToYyyymmdd($("#txtFecDesdeCaucion").val()),
+                    FECHA_HASTA_CAUCION: inputToYyyymmdd($("#txtFecHastaCaucion").val()),
+                    NLIBRAS: parseInt($("#txtNibras").val(), 10) || 0,
+                    PASAJEROS: parseInt($("#txtPasajeros").val(), 10) || 0,
+                    TRIPULACION: parseInt($("#txtTripulacion").val(), 10) || 0,
+                    INCLUYE_INSTRUCCION: $("#ddlIncluyeInstruccion").val() || "N",
+                    ListaPilotos: listaPilotos.map(function (p) {
+                        return {
+                            Matricula: matriculaActual,
+                            FECHA_REGISTRO: fechaRegistro,
+                            NUMEROCERTIFICADO: modoEdicion ? numeroCertificadoActual : 0,
+                            NOMBRES_APELLIDOS: p.NOMBRES_APELLIDOS,
+                            EDAD: parseInt(p.EDAD, 10) || 0,
+                            LICENCIA: p.LICENCIA,
+                            HORAS_VUELO: p.HORAS_VUELO,
+                            USER_CR: p.USER_CR,
+                            DATE_CR: p.DATE_CR,
+                            HORA_CR: p.HORA_CR
+                        };
+                    })
+                };
+
+                const tieneDatos =
+                    polizaData.FECHA_DESDE_RESPONSABILIDAD_CIVIL ||
+                    polizaData.FECHA_HASTA_RESPONSABILIDAD_CIVL ||
+                    polizaData.FECHA_DESDE_PERDIDA_LICENCIA ||
+                    polizaData.FECHA_HASTA_PERDIDA_LICENCIA ||
+                    polizaData.FECHA_DESDE_ACCIDENTE_PERSONAL ||
+                    polizaData.FECHA_HASTA_ACCIDENTE_PERSONAL ||
+                    polizaData.FECHA_DESDE_MUERTE_NATURAL ||
+                    polizaData.FECHA_HASTA_MUERTE_NATURAL ||
+                    polizaData.FECHA_DESDE_GASTOS_MEDICOS ||
+                    polizaData.FECHA_HASTA_GASTOS_MEDICOS ||
+                    polizaData.FECHA_DESDE_CAUCION ||
+                    polizaData.FECHA_HASTA_CAUCION ||
+                    polizaData.PERMISO_OPERACION ||
+                    polizaData.OBSERVACION ||
+                    polizaData.CORREO ||
+                    polizaData.NLIBRAS > 0 ||
+                    polizaData.PASAJEROS > 0 ||
+                    polizaData.TRIPULACION > 0 ||
+                    polizaData.ListaPilotos.length > 0;
+
+                if (!tieneDatos) {
+                    Swal.fire("Formulario vacío", "Ingrese al menos una fecha de cobertura o información de la póliza antes de guardar.", "warning");
+                    return;
+                }
+
+                const requestBody = {
+                    poliza: polizaData,
+                    esEdicion: modoEdicion,
+                    fechaRegistroOriginal: fechaRegistroOriginal
+                };
+
+                $("#btnGuardarPoliza").prop("disabled", true);
+                Swal.fire({
+                    title: modoEdicion ? "Actualizando póliza..." : "Guardando póliza...",
+                    text: "Por favor espere mientras se procesa la información.",
+                    allowOutsideClick: false,
+                    didOpen: function () { Swal.showLoading(); }
+                });
+
+                $.ajax({
+                    url: urlGuardarPoliza,
+                    type: "POST",
+                    contentType: "application/json; charset=utf-8",
+                    dataType: "json",
+                    data: JSON.stringify(requestBody),
+                    success: function (resp) {
+                        if (resp && resp.Success) {
+                            const certGuardado = parseInt(resp.NumeroCertificado, 10) || numeroCertificadoActual;
+                            modoEdicion = true;
+                            numeroCertificadoActual = certGuardado;
+                            fechaRegistroOriginal = fechaRegistro;
+
+                            Swal.fire({
+                                icon: "success",
+                                title: "¡Guardado!",
+                                text: resp.Message,
+                                confirmButtonText: "Aceptar"
+                            }).then(function () {
+                                cargarHistorialPolizas(false);
+                                cargarPolizaParaEdicion(certGuardado, fechaRegistro, false);
+                            });
+                        } else {
+                            Swal.fire("Atención", (resp && resp.Message) || "No se pudo guardar la póliza.", "warning");
+                        }
+                    },
+                    error: function (xhr) {
+                        Swal.fire("Error", "Ocurrió un error al comunicarse con el servidor: " + (xhr.statusText || ""), "error");
+                    },
+                    complete: function () {
+                        if (!soloLectura) {
+                            $("#btnGuardarPoliza").prop("disabled", false);
+                        }
+                    }
+                });
+            }
+        })();
+    </script>
+}

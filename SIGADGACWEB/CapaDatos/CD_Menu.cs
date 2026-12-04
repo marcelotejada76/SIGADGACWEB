@@ -47,7 +47,7 @@ namespace CapaDatos
             sb.Append(" FROM USUARC ");
             sb.Append(" INNER JOIN ROLAR2 ON(USUCO1 = ROLCO2 AND USUCO2 = ROLCO3 AND USUCO3 = ROLCO4 AND USUCO4 = ROLCO1)");
             sb.Append(" INNER JOIN MENAR1 ON(MENCO1 = ROLCO2 AND MENCO2 = ROLCO3 AND MENCO3 = ROLCO4 AND MENCO4 = ROLCO1)");
-            sb.Append(" WHERE USUCOD = '" + codigoUsuario.ToUpper() + "'");
+            sb.Append(" WHERE USUCOD = @Usuario");
             sb.Append(" AND (SELECT COUNT(*) FROM SUBAR7 WHERE MENCO1 = SUBC10 AND MENCO2 = SUBC11 AND MENCO3 = SUBC12 AND MENCO4 = SUBC13 AND MENCOD = SUBC14) > 0");
             query = sb.ToString();
 
@@ -55,6 +55,7 @@ namespace CapaDatos
             {
                 using (iDB2Command cmd = new iDB2Command(query, conn))
                 {
+                    cmd.Parameters.AddWithValue("@Usuario", (codigoUsuario ?? string.Empty).ToUpper().Trim());
                     using (iDB2DataReader dr = cmd.ExecuteReader())
                     {
                         while (dr.Read())

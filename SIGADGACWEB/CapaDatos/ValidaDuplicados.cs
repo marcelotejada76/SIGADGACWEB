@@ -1,4 +1,4 @@
-﻿using IBM.Data.DB2.iSeries;
+using IBM.Data.DB2.iSeries;
 using System;
 using System.Collections.Generic;
 using System.Data;
@@ -116,23 +116,35 @@ namespace CapaDatos
             return sec;
 
         }
+        // Lista blanca de tablas temporales autorizadas para depuración
+        private static readonly HashSet<string> TablasTemporalesPermitidas = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+        {
+            "AERAR3", "OIDAR5", "OIDA10", "OIDAR4"
+        };
+
         public static bool DatosEncontrados(bool datos, string ORIGEN, string DESTINO, string NUMEROVUELO, string FECHAREAL, string HoraReal, Int32 OIDAERONAVECOMPANI)
         {
 
             string query = "SELECT ORIGEN,DESTINO,NUMEROVUELO,FECHAREAL,OIDAERONAVECOMPANI FROM  MOVIMIENTOAERONAVE WHERE " +
-                "ORIGEN= '" + ORIGEN.Trim() + "' AND DESTINO= '" + DESTINO.Trim() + "' AND NUMEROVUELO= '" + NUMEROVUELO.Trim() + "' AND FECHAREAL= '" + FECHAREAL + "' AND HORAREAL = '" + HoraReal + "' AND OIDAERONAVECOMPANI= " + OIDAERONAVECOMPANI;
+                "ORIGEN = ? AND DESTINO = ? AND NUMEROVUELO = ? AND FECHAREAL = ? AND HORAREAL = ? AND OIDAERONAVECOMPANI = ?";
             OdbcCommand cmd;
             try
             {
                 using (OdbcConnection oConexion = new OdbcConnection(ConexionP550.CadenaConexion))
                 {
                     cmd = new OdbcCommand(query, oConexion);
+                    cmd.Parameters.Add("?", OdbcType.VarChar).Value = (ORIGEN ?? string.Empty).Trim();
+                    cmd.Parameters.Add("?", OdbcType.VarChar).Value = (DESTINO ?? string.Empty).Trim();
+                    cmd.Parameters.Add("?", OdbcType.VarChar).Value = (NUMEROVUELO ?? string.Empty).Trim();
+                    cmd.Parameters.Add("?", OdbcType.VarChar).Value = (FECHAREAL ?? string.Empty).Trim();
+                    cmd.Parameters.Add("?", OdbcType.VarChar).Value = (HoraReal ?? string.Empty).Trim();
+                    cmd.Parameters.Add("?", OdbcType.Int).Value = OIDAERONAVECOMPANI;
+
                     oConexion.Open();
                     OdbcDataReader dr = cmd.ExecuteReader();
                     while (dr.Read())
                     {
                         string ORIGEND = dr["ORIGEN"].ToString().Trim();
-                        //sec = Convert.ToInt32(dr["OID"].ToString().Trim());
                         if (ORIGEND != "")
                         {
                             datos = true;
@@ -156,20 +168,26 @@ namespace CapaDatos
         {
 
             string query = "SELECT ORIGEN,DESTINO,NUMEROVUELO,FECHAREAL,OIDAERONAVECOMPANI FROM  MOVIMIENTOAERONAVE WHERE " +
-                "ORIGEN= '" + ORIGEN.Trim() + "' AND DESTINO= '" + DESTINO.Trim() + "' AND NUMEROVUELO= '" + NUMEROVUELO.Trim() + "' AND FECHAREAL= '" + FECHAREAL + "' AND HORAREAL = '" + HoraReal
-                + "' AND OIDAERONAVECOMPANI= " + OIDAERONAVECOMPANI + " AND OPERACION= '" + OPERACION + "'";
+                "ORIGEN = ? AND DESTINO = ? AND NUMEROVUELO = ? AND FECHAREAL = ? AND HORAREAL = ? AND OIDAERONAVECOMPANI = ? AND OPERACION = ?";
             OdbcCommand cmd;
             try
             {
                 using (OdbcConnection oConexion = new OdbcConnection(ConexionP550.CadenaConexion))
                 {
                     cmd = new OdbcCommand(query, oConexion);
+                    cmd.Parameters.Add("?", OdbcType.VarChar).Value = (ORIGEN ?? string.Empty).Trim();
+                    cmd.Parameters.Add("?", OdbcType.VarChar).Value = (DESTINO ?? string.Empty).Trim();
+                    cmd.Parameters.Add("?", OdbcType.VarChar).Value = (NUMEROVUELO ?? string.Empty).Trim();
+                    cmd.Parameters.Add("?", OdbcType.VarChar).Value = (FECHAREAL ?? string.Empty).Trim();
+                    cmd.Parameters.Add("?", OdbcType.VarChar).Value = (HoraReal ?? string.Empty).Trim();
+                    cmd.Parameters.Add("?", OdbcType.Int).Value = OIDAERONAVECOMPANI;
+                    cmd.Parameters.Add("?", OdbcType.VarChar).Value = (OPERACION ?? string.Empty).Trim();
+
                     oConexion.Open();
                     OdbcDataReader dr = cmd.ExecuteReader();
                     while (dr.Read())
                     {
                         string ORIGEND = dr["ORIGEN"].ToString().Trim();
-                        //sec = Convert.ToInt32(dr["OID"].ToString().Trim());
                         if (ORIGEND != "")
                         {
                             datos = true;
@@ -192,7 +210,12 @@ namespace CapaDatos
         //elimina temporal
         public static string EliminaTemporal(string tabla)
         {
+            if (string.IsNullOrWhiteSpace(tabla) || !TablasTemporalesPermitidas.Contains(tabla.Trim()))
+            {
+                throw new ArgumentException("Nombre de tabla temporal no autorizado: " + tabla);
+            }
 
+            string tablaSegura = tabla.Trim().ToUpper();
             iDB2Connection con = new iDB2Connection(ConexionDB2.CadenaConexion);
             string cadena = "";
             int count = 0;
@@ -204,7 +227,7 @@ namespace CapaDatos
 
             try
             {
-                cadena = "delete  FROM  " + tabla + " ";
+                cadena = "delete FROM " + tablaSegura + " ";
 
 
                 cm.CommandText = cadena;

@@ -46,6 +46,8 @@
     <Compile Include="tbAdjuntoCiaAviacion.cs" />
     <Compile Include="tbAeronavesCertAeronav.cs" />
     <Compile Include="tbAutorizacionesSobrevuelo.cs" />
+    <Compile Include="tbPolizaSeguroPiloto.cs" />
+    <Compile Include="tbPolizaSeguro.cs" />
     <Compile Include="tbPlanIncentivo.cs" />
     <Compile Include="tbCertificadoAeronavegabilidad.cs" />
     <Compile Include="tbActualizacionMatriculas.cs" />
